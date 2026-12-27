@@ -69,7 +69,7 @@
         "citations": 1
       }
     },
-    "updated": "2026-12-28T03:30+08:00"
+    "updated": "2026-12-28T03:39+08:00"
   },
   "github": {
     "stars": 516,
@@ -111,13 +111,13 @@
         "stars": 79
       }
     },
-    "updated": "2026-12-28T03:30+08:00"
+    "updated": "2026-12-28T03:39+08:00"
   },
   "huggingface": {
     "author": "hx24",
     "downloads": 35727,
     "models": 0,
     "datasets": 35727,
-    "updated": "2026-12-28T03:33+08:00"
+    "updated": "2026-12-28T03:39+08:00"
   }
 }
