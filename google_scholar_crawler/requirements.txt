@@ -1,2 +1,4 @@
-jsonpickle==1.4.2
-scholarly==1.5.1
+beautifulsoup4==4.13.5
+PyYAML==6.0.3
+soupsieve==2.8
+typing-extensions==4.15.0

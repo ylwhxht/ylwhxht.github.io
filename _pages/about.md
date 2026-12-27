@@ -8,6 +8,9 @@ redirect_from:
   - /about.html
 ---
 {% assign papers = site.data.papers %}
+{% assign scholar = site.data.metrics.scholar %}
+{% assign scholar_user = site.author.googlescholar | split: 'user=' | last | split: '&' | first %}
+{% assign github = site.data.metrics.github %}
 {% assign published = 0 %}{% assign accepted = 0 %}{% assign first_count = 0 %}{% assign first_pre = 0 %}{% assign submitted = 0 %}
 {% for p in papers %}
   {% if p.status == 'published' %}{% assign published = published | plus: 1 %}{% endif %}
@@ -65,13 +68,14 @@ redirect_from:
     <div><strong data-num>{{ formal }}</strong><span><span class="zh">已发表或录用</span><span class="en" lang="en">Published or accepted</span></span></div>
     <div><strong data-num>{{ tpami }}</strong><span><span class="zh">TPAMI 论文</span><span class="en" lang="en">TPAMI papers</span></span></div>
     <div><strong data-num>{{ first_count }}</strong><span><span class="zh">一作（发表或录用）</span><span class="en" lang="en">First author (incl. accepted)</span></span></div>
-    <div><strong data-num>439</strong><span><span class="zh">学术引用</span><span class="en" lang="en">Citations</span></span></div>
-    <div><strong data-num>516</strong><span><span class="zh">GitHub Stars</span><span class="en" lang="en">GitHub stars</span></span></div>
+    <div><strong data-num>{{ scholar.citations }}</strong><span><span class="zh">学术引用</span><span class="en" lang="en">Citations</span></span></div>
+    <div><strong data-num>{{ github.stars }}</strong><span><span class="zh">GitHub Stars</span><span class="en" lang="en">GitHub stars</span></span></div>
   </div>
   <section class="highlights" id="highlights">
     <div class="title-line"><h2><span class="zh">一作代表作</span><span class="en" lang="en">First-author highlights</span><small aria-hidden="true">First-author highlights</small></h2><a class="textlink" href="#-lwzl"><span class="zh">全部论文</span><span class="en" lang="en">All papers</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     <div class="picks">
       {% for p in papers %}{% if p.first %}
+      {% assign record = scholar.papers[p.id] %}{% assign project = github.projects[p.id] %}
       <a class="pick" href="#{{ p.id }}" data-pick="{{ p.id }}">
         <span class="venue">{% if p.venue == 'TPAMI' %}IEEE {% endif %}{{ p.venue }} {{ p.year }}{% if p.oral %} · Oral{% endif %}</span>
         <svg class="emblem" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -83,7 +87,11 @@ redirect_from:
           {% when 'sunshine-to-rainstorm' %}<circle cx="23" cy="24" r="12"/><path d="M23 3v4m0 34v4M2 24h4m34 0h4M8 9l3 3m24 24 3 3M8 39l3-3m24-24 3-3M19 56 56 19m-2 13-9 16m13-6-6 12M38 50l-4 8"/>{% endcase %}
         </svg>
         <strong>{{ p.short }}</strong>
-        <span class="micro">{% if p.submitted %}<b><span class="zh">在投</span><span class="en" lang="en">Submitted</span></b>{% elsif p.status == 'accepted' %}<b><span class="zh">已录用</span><span class="en" lang="en">Accepted</span></b>{% else %}{{ p.citations }} <span class="zh">引用</span><span class="en" lang="en">cites</span>{% endif %} <i></i> <svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> {{ p.stars }}</span>
+        <span class="micro">
+          {% if p.submitted %}<b><span class="zh">在投</span><span class="en" lang="en">Submitted</span></b>{% elsif p.status == 'accepted' %}<b><span class="zh">已录用</span><span class="en" lang="en">Accepted</span></b>{% endif %}
+          {% if record %}<span class="cites">{{ record.citations }} <span class="zh">引用</span><span class="en" lang="en">cites</span></span>{% endif %}
+          {% if project %}<span class="stars" title="{{ project.repo | escape }} · GitHub Stars"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> {{ project.stars }}</span>{% endif %}
+        </span>
       </a>
       {% endif %}{% endfor %}
     </div>
@@ -97,7 +105,10 @@ redirect_from:
         {% assign venues = "CVPR,AAAI,TPAMI,ECCV,Information Fusion" | split: "," %}
         {% for venue in venues %}<span>{{ venue }} <b>{{ papers | where: 'venue', venue | size }}</b></span>{% endfor %}
       </div>
-      <small>Google Scholar · 2026.10 · 439 <span class="zh">次引用</span><span class="en" lang="en">citations</span> · h-index 8 · i10-index 8 <em></em> GitHub Stars · 2026.12</small>
+      <small class="metrics">
+        <a href="{{ site.author.googlescholar | escape }}">Google Scholar</a> · {{ scholar.citations }} <span class="zh">次引用</span><span class="en" lang="en">citations</span> · h-index {{ scholar.h_index }} · i10-index {{ scholar.i10_index }} · <time datetime="{{ scholar.updated }}">{{ scholar.updated | slice: 0, 10 }}</time>
+        <em></em> <a href="https://github.com/{{ site.author.github }}?tab=repositories">GitHub Stars</a> · {{ github.stars }} · <time datetime="{{ github.updated }}">{{ github.updated | slice: 0, 10 }}</time>
+      </small>
     </div>
     <div class="tools js-only">
       <div class="filters">
@@ -112,6 +123,7 @@ redirect_from:
     <div aria-live="polite" class="sr" id="results"></div>
     <div class="papers">
     {% for p in papers %}
+      {% assign record = scholar.papers[p.id] %}{% assign project = github.projects[p.id] %}
       <article id="{{ p.id }}" class="paper{% if p.image or p.id == 'tpami-survey' %} featured{% endif %}" data-short="{{ p.short | escape }}" data-status="{{ p.status }}" data-area="{{ p.area }}"{% if p.previousTitle %} data-alias="{{ p.previousTitle | escape }}"{% endif %} data-venue="{{ p.venue }}" data-first="{{ p.first }}" data-year="{{ p.year }}">
         {% if p.id == 'tpami-survey' %}
         <figure class="photo">
@@ -129,8 +141,8 @@ redirect_from:
             {% if p.status == 'preprint' %}<small><span class="zh">预印本</span><span class="en" lang="en">Preprint</span></small>{% endif %}
             {% if p.first %}<small><span class="zh">第一作者</span><span class="en" lang="en">First author</span></small>{% endif %}
             {% if p.topic %}<small class="zh">{{ p.topic }}</small>{% endif %}
-            {% if p.citations %}<small>{{ p.citations }} <span class="zh">引用</span><span class="en" lang="en">citations</span></small>{% endif %}
-            {% if p.stars %}<small><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> {{ p.stars }}</small>{% endif %}
+            {% if record %}<small><a class="cites" href="{{ site.author.googlescholar | escape }}&amp;view_op=view_citation&amp;citation_for_view={{ scholar_user }}:{{ record.ref | escape }}">{{ record.citations }} <span class="zh">引用</span><span class="en" lang="en">{% if record.citations == 1 %}citation{% else %}citations{% endif %}</span></a></small>{% endif %}
+            {% if project %}<small><a class="stars" href="https://github.com/{{ project.repo | escape }}/stargazers" title="{{ project.repo | escape }} · GitHub Stars"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> {{ project.stars }}</a></small>{% endif %}
           </div>
           <h3 lang="en">{{ p.title | escape }}</h3>
           <p class="byline">{% if p.id == 'tpami-survey' %}<strong>Xun Huang</strong> <span class="zh">等</span><span class="en" lang="en">et al.</span> <span>·</span> <span class="zh">全文即将公开</span><span class="en" lang="en">Full paper coming soon</span>{% else %}{% for a in p.authors %}{% if a == 'Xun Huang' %}<strong>{{ a }}</strong>{% else %}{{ a }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}</p>

@@ -1,0 +1,116 @@
+{
+  "scholar": {
+    "citations": 531,
+    "h_index": 9,
+    "i10_index": 9,
+    "papers": {
+      "beyond-spatial-benchmarks": {
+        "ref": "4TOpqqG69KYC",
+        "citations": 2
+      },
+      "msgnav": {
+        "ref": "8k81kl-MbHgC",
+        "citations": 46
+      },
+      "v2x-r": {
+        "ref": "0EnyYjriUFMC",
+        "citations": 104
+      },
+      "l4dr": {
+        "ref": "Se3iqnhoufwC",
+        "citations": 127
+      },
+      "sunshine-to-rainstorm": {
+        "ref": "YsMSGLbcyi4C",
+        "citations": 56
+      },
+      "memory-guided-view-refinement": {
+        "ref": "Zph67rFs4hoC",
+        "citations": 2
+      },
+      "c2e": {
+        "ref": "_kc_bZDykSQC",
+        "citations": 1
+      },
+      "dota-plus-plus": {
+        "ref": "kNdYIx-mwKoC",
+        "citations": 3
+      },
+      "fusionbev": {
+        "ref": "3fE2CSJIrl8C",
+        "citations": 10
+      },
+      "v2vloc": {
+        "ref": "MXK_kJrjxJIC",
+        "citations": 3
+      },
+      "commonsense-clue": {
+        "ref": "hqOjcs7Dif8C",
+        "citations": 5
+      },
+      "dota": {
+        "ref": "roLk4NBRz8UC",
+        "citations": 21
+      },
+      "cmd": {
+        "ref": "_FxGoFyzp5QC",
+        "citations": 20
+      },
+      "commonsense-prototype": {
+        "ref": "W7OEmFMy1HYC",
+        "citations": 64
+      },
+      "hinted": {
+        "ref": "Y0pCki6q_DkC",
+        "citations": 61
+      },
+      "aw-moe": {
+        "ref": "YOwf2qJgpHMC",
+        "citations": 6
+      }
+    },
+    "updated": "2026-12-28T03:11+08:00"
+  },
+  "github": {
+    "stars": 516,
+    "projects": {
+      "beyond-spatial-benchmarks": {
+        "repo": "ylwhxht/Spatial-Nav",
+        "stars": 18
+      },
+      "msgnav": {
+        "repo": "ylwhxht/MSGNav",
+        "stars": 89
+      },
+      "tpami-survey": {
+        "repo": "ylwhxht/Awesome-3D_Object_Detection_in_Adverse_Weather",
+        "stars": 74
+      },
+      "v2x-r": {
+        "repo": "ylwhxht/V2X-R",
+        "stars": 167
+      },
+      "l4dr": {
+        "repo": "ylwhxht/L4DR",
+        "stars": 87
+      },
+      "sunshine-to-rainstorm": {
+        "repo": "ylwhxht/SRKD-DRET",
+        "stars": 48
+      },
+      "dota": {
+        "repo": "xmuqimingxia/DOtA",
+        "stars": 43
+      },
+      "cmd": {
+        "repo": "im-djh/CMD",
+        "stars": 45
+      },
+      "commonsense-prototype": {
+        "repo": "hailanyi/CPD",
+        "stars": 79
+      }
+    },
+    "updated": "2026-12-28T03:11+08:00"
+  }
+}

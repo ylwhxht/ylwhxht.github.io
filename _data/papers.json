@@ -40,7 +40,6 @@
       }
     ],
     "submitted": true,
-    "stars": 18,
     "topic": "空间推理与具身导航",
     "image": "/images/spatial-nav.png",
     "blurb": "空间推理测试中的进步能否帮助智能体找到目标？我们用 Spatial-Nav-100K 训练模型，让它在探索、接近目标等不同阶段学习相应的空间关系，并将这些线索用于动作选择。",
@@ -77,8 +76,6 @@
       }
     ],
     "image": "/images/msgnav.png",
-    "citations": 25,
-    "stars": 89,
     "topic": "三维场景图与零样本导航",
     "blurb": "MSGNav 用图像记录物体之间的空间关系。智能体在陌生环境中检索相关的场景子图，决定下一步去哪里探索，以及从哪个位置能看清目标。",
     "blurbEn": "MSGNav stores visual evidence of object relations in a 3D scene graph. In an unfamiliar environment, the agent retrieves relevant subgraphs to decide where to explore and where to stop for a clear view of the target.",
@@ -109,7 +106,6 @@
         "url": "https://github.com/ylwhxht/Awesome-3D_Object_Detection_in_Adverse_Weather"
       }
     ],
-    "stars": 74,
     "topic": "恶劣天气下的三维目标检测综述",
     "blurb": "这篇综述梳理雨、雪、雾等天气对传感器观测和三维目标检测的影响，配套项目持续整理相关论文、数据集与代码。",
     "blurbEn": "We review how rain, snow and fog affect sensor observations and 3D object detection. The companion site tracks papers, datasets and code for perception in adverse weather.",
@@ -148,8 +144,6 @@
       }
     ],
     "image": "/images/v2xr_f.png",
-    "citations": 93,
-    "stars": 167,
     "topic": "协同多模态三维感知",
     "area": "perception"
   },
@@ -184,8 +178,6 @@
       }
     ],
     "image": "/images/l4dr.png",
-    "citations": 104,
-    "stars": 87,
     "oral": true,
     "topic": "鲁棒三维目标感知",
     "area": "perception"
@@ -217,8 +209,6 @@
       }
     ],
     "image": "/images/srkd.png",
-    "citations": 51,
-    "stars": 48,
     "topic": "跨天气鲁棒三维感知",
     "area": "perception"
   },

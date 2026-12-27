@@ -118,7 +118,9 @@ h2 small{color:var(--dim);font-size:16px;font-weight:400;letter-spacing:0}
 .emblem circle{fill:var(--panel)}
 .micro{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .micro b{font-weight:500;color:var(--accent)}
-.micro i{width:3px;height:3px;border-radius:50%;background:var(--dim);margin:0 4px}
+.micro{flex-wrap:wrap;column-gap:9px}.micro>*+*::before{content:"·";padding-right:9px;color:var(--dim)}
+.stars,.cites{white-space:nowrap}.stars .ico{margin-top:-2px}
+.metrics time{font:inherit;white-space:nowrap}.metrics a:hover,.meta a:hover{color:var(--accent)}
 .micro .ico{font-size:11px}
 .pick:hover{border-color:var(--tone);color:var(--ink);transform:translateY(-4px)}
 .pick:hover .emblem{transform:translate(-1px,-2px) rotate(-6deg);opacity:1}
@@ -277,6 +279,8 @@ body:has(dialog[open]){overflow:hidden}
   .scene figcaption button{padding:7px 6px;font-size:11px}.social>a{padding:0 6px;font-size:12.5px}.social>a.primary .ico{display:none}
 }
 @media(max-width:450px){
+  .pick .micro{column-gap:5px}.micro>*+*::before{padding-right:5px}
+  html[lang=en] .micro b+.cites{display:none}
   .pick{display:flex;flex-direction:column;align-items:flex-start}.pick .micro{margin-top:auto;padding-top:5px}.actions{gap:6px 15px}
   .filters{display:flex;flex-wrap:nowrap;max-width:100%;overflow:auto;justify-content:space-between}.filters button{flex-shrink:0}
   .filters b{display:none}
