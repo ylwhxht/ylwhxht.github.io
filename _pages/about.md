@@ -72,6 +72,19 @@ redirect_from:
 
 # 📝 科研成果/Research Achievements
 
+<div class="hx-paper-list" id="tpami-survey" style="scroll-margin-top: 9.5rem; margin-bottom: 1.2rem;">
+  <div>
+    <strong>IEEE TPAMI 2026 · 已录用 / Accepted</strong>
+    <span>3D Object Detection for Autonomous Driving under Adverse Weather Conditions: A Review and Outlook</span>
+    <small>全文即将公开 · Full paper coming soon</small>
+    <div class="paper-actions">
+      <a href="https://ylwhxht.github.io/Awesome-3D_Object_Detection_in_Adverse_Weather/">项目主页 / Project</a>
+      <a href="https://ylwhxht.github.io/Awesome-3D_Object_Detection_in_Adverse_Weather/#library">文献库 / Library</a>
+      <a href="https://github.com/ylwhxht/Awesome-3D_Object_Detection_in_Adverse_Weather">GitHub</a>
+    </div>
+  </div>
+</div>
+
 截至 2026.10，Google Scholar 收录 16 项科研成果，其中 13 篇正式发表、3 篇预印本，累计引用 439 次（h-index 8，i10-index 8）。正式成果包括 5 篇`CVPR`、3 篇`AAAI`、2 篇`ECCV`、2 篇`TPAMI`和 1 篇`Information Fusion`论文。以`第一作者`发表`AAAI2024`、`AAAI2025-Oral`、`CVPR2025`和`CVPR2026`。
 
 As of 2026.10, Google Scholar lists 16 research works, including 13 formal publications and 3 preprints, with 439 citations (h-index 8, i10-index 8). The formal publications include 5 `CVPR`, 3 `AAAI`, 2 `ECCV`, 2 `TPAMI`, and 1 `Information Fusion` papers. I am the first author of `AAAI2024`, `AAAI2025-Oral`, `CVPR2025`, and `CVPR2026`.
