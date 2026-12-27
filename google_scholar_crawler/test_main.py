@@ -20,7 +20,9 @@ def profile(*, charset="GB2312", more=False, metrics=True):
     def row(ref, title, count):
         return f"""<tr class="gsc_a_tr"><td class="gsc_a_t">
           <a class="gsc_a_at" href="/citations?view_op=view_citation&amp;user={USER}&amp;citation_for_view={USER}:{ref}">{title}</a>
-          </td><td class="gsc_a_c"><a class="gsc_a_ac gs_ibl">{count}</a></td></tr>"""
+          <div class="gs_gray">X Huang, C Wen</div><div class="gs_gray">AAAI - Oral<span class="gs_oph">, 2025</span></div>
+          </td><td class="gsc_a_c"><a class="gsc_a_ac gs_ibl">{count}</a></td>
+          <td class="gsc_a_y"><span>2025</span></td></tr>"""
 
     # The second column is a different time window. Only the first is all-time.
     stats = "".join(
@@ -49,7 +51,8 @@ class ScholarTests(unittest.TestCase):
             with self.subTest(charset=charset):
                 summary, rows, has_more = parse_scholar(profile(charset=charset, more=more), USER)
                 self.assertEqual(summary, SUMMARY)
-                self.assertEqual(rows[REF], {"title": TITLE, "citations": 127})
+                self.assertEqual(rows[REF], {"title": TITLE, "citations": 127,
+                                 "byline": "X Huang, C Wen", "publication": "AAAI - Oral, 2025", "year": 2025})
                 self.assertEqual(rows["0EnyYjriUFMC"]["citations"], 0)
                 self.assertEqual(rows["UeHWp8X0CEIC"]["title"], "新版标题")
                 self.assertIs(has_more, more)
@@ -71,7 +74,9 @@ class ScholarTests(unittest.TestCase):
             {"id": "new", "title": "Awaiting indexing"},
         ]
         previous = {"papers": {"renamed": {"ref": "UeHWp8X0CEIC", "citations": 3}}}
-        result = scholar_metrics(papers, PROFILE, previous, lambda url: profile())
+        result, updated = scholar_metrics(papers, PROFILE, previous, lambda url: profile())
+        self.assertEqual(len(updated), len(papers))
+        self.assertEqual(updated[-1], papers[-1])
         self.assertEqual(result, {**SUMMARY, "papers": {
             "l4dr": {"ref": REF, "citations": 127},
             "alias": {"ref": "0EnyYjriUFMC", "citations": 0},

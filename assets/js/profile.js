@@ -67,7 +67,7 @@
   const index = papers.map(row => {
     const d = row.dataset;
     const words = row.querySelector('h3').textContent + ' ' + row.querySelector('.byline').textContent + ' ' + row.querySelector('.meta').textContent;
-    return normalize([words, d.short, d.venue, d.year, d.status, d.alias, d.area === 'embodied' ? '具身智能 embodied AI' : '三维感知 3D perception', row.id, row.dataset.first === 'true' ? '第一作者 First author' : '', row.id === 'tpami-survey' ? '恶劣天气 自动驾驶 三维目标检测 综述 已录用' : ''].join(' '));
+    return normalize([words, d.short, d.venue, d.year, d.status, d.alias, d.area === 'embodied' ? '具身智能 embodied AI' : d.area === 'perception' ? '三维感知 3D perception' : '', row.id, row.dataset.first === 'true' ? '第一作者 First author' : '', row.id === 'tpami-survey' ? '恶劣天气 自动驾驶 三维目标检测 综述' : ''].join(' '));
   });
   let filter = 'all';
   function showPapers(next = filter) {
@@ -79,7 +79,7 @@
       const eligible = next === 'all' ||
         (next === 'first' && d.first === 'true') ||
         (next === 'embodied' && d.area === 'embodied') ||
-        (next === 'tpami' && d.venue === 'TPAMI') ||
+        (next === 'tpami' && d.venue === 'TPAMI' && ['published','accepted'].includes(d.status)) ||
         (next === 'preprint' && d.status === 'preprint');
       row.hidden = !eligible || !words.every(word => index[n].includes(word));
       if (!row.hidden) count++;

@@ -8,15 +8,17 @@ import re
 import subprocess
 import sys
 import time
-import unicodedata
 from urllib.parse import parse_qs, urlsplit
 
 from bs4 import BeautifulSoup
 import yaml
 
+from publications import sync_publications
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "_data"
+PAPERS = DATA / "papers.json"
 METRICS = DATA / "metrics.json"
 API = "https://api.github.com"
 
@@ -70,8 +72,17 @@ def parse_scholar(raw, user):
         owner, _, ref = args.get("citation_for_view", [""])[0].partition(":")
         if owner != user or not re.fullmatch(r"[\w-]+", ref):
             raise ValueError("Unexpected Scholar publication identifier")
+        details = row.select(".gsc_a_t .gs_gray")
+        year_cell = row.select_one(".gsc_a_y")
+        year = year_cell.get_text(strip=True) if year_cell else ""
+        title = link.get_text(" ", strip=True)
+        if not title:
+            raise ValueError("Missing Scholar title")
         articles[ref] = {
-            "title": link.get_text(" ", strip=True),
+            "title": title,
+            "byline": details[0].get_text(" ", strip=True) if details else "",
+            "publication": details[1].get_text("", strip=True) if len(details) > 1 else "",
+            "year": int(year) if re.fullmatch(r"(?:19|20)\d\d", year) else None,
             "citations": number(cell.get_text(strip=True) or "0"),
         }
     if not articles:
@@ -80,45 +91,24 @@ def parse_scholar(raw, user):
     return summary, articles, more is not None and not more.has_attr("disabled")
 
 
-def normalized(title):
-    return "".join(c for c in unicodedata.normalize("NFKC", title).casefold() if c.isalnum())
-
-
 def scholar_metrics(papers, url, previous, fetch):
     profile = urlsplit(url)
     user = parse_qs(profile.query)["user"][0]
     if profile.scheme != "https" or profile.hostname not in {"scholar.google.es", "scholar.google.com"}:
         raise ValueError("Unexpected Scholar profile URL")
     summary, articles, more = parse_scholar(fetch(url), user)
+    start = len(articles)
     while more:
-        start = len(articles)
+        before = len(articles)
         time.sleep(1)
         _, page, more = parse_scholar(fetch(f"{url}&cstart={start}&pagesize=100"), user)
         articles.update(page)
-        if len(articles) == start:
+        start += len(page)
+        if len(articles) == before:
             raise ValueError("Incomplete Scholar pagination")
 
-    # Keep stable IDs across title changes. Only use unambiguous exact matches
-    # for new papers and for records whose IDs changed after a Scholar merge.
-    titles = {}
-    for ref, entry in articles.items():
-        titles.setdefault(normalized(entry["title"]), set()).add(ref)
-    matched = {}
-    for paper in papers:
-        key = paper["id"]
-        ref = previous.get("papers", {}).get(key, {}).get("ref")
-        if ref not in articles:
-            candidates = set()
-            for field in ("title", "previousTitle"):
-                if paper.get(field):
-                    candidates.update(titles.get(normalized(paper[field]), ()))
-            if len(candidates) != 1:
-                continue
-            ref = candidates.pop()
-        matched[key] = {"ref": ref, "citations": articles[ref]["citations"]}
-    if not matched and previous.get("papers"):
-        raise ValueError("No Scholar publications matched the profile")
-    return {**summary, "papers": matched}
+    updated, matched = sync_publications(papers, articles, previous, url)
+    return {**summary, "papers": matched}, updated
 
 
 def public_repo(entry):
@@ -181,11 +171,18 @@ def refresh(previous, sources, timestamp):
 
 def main():
     author = yaml.safe_load((ROOT / "_config.yml").read_text(encoding="utf-8"))["author"]
-    papers = json.loads((DATA / "papers.json").read_text(encoding="utf-8"))
+    original = json.loads(PAPERS.read_text(encoding="utf-8"))
+    papers = original
     previous = json.loads(METRICS.read_text(encoding="utf-8")) if METRICS.exists() else {}
     timestamp = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="minutes")
+
+    def load_scholar():
+        nonlocal papers
+        snapshot, papers = scholar_metrics(original, author["googlescholar"], previous.get("scholar", {}), download)
+        return snapshot
+
     sources = {
-        "scholar": lambda: scholar_metrics(papers, author["googlescholar"], previous.get("scholar", {}), download),
+        "scholar": load_scholar,
         "github": lambda: github_metrics(papers, author["github"], download),
     }
     result, failures = refresh(previous, sources, timestamp)
@@ -193,9 +190,13 @@ def main():
         raise SystemExit("Cannot initialize profile metrics without a complete snapshot.")
     content = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
     METRICS.write_text(content, encoding="utf-8", newline="\n")
+    if papers != original:
+        PAPERS.write_text(json.dumps(papers, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     s, g = result["scholar"], result["github"]
     report = (f"Scholar ({s['updated']}): {s['citations']} citations, h-index {s['h_index']}, "
               f"i10-index {s['i10_index']}, {len(s['papers'])} matched papers.  \n"
+              f"Homepage: {len(papers)} papers, {len(papers) - len(original)} added, "
+              f"{sum(bool(p.get('first')) for p in papers)} first-authored.  \n"
               f"GitHub ({g['updated']}): {g['stars']} stars, {len(g['projects'])} linked projects.")
     print(report)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

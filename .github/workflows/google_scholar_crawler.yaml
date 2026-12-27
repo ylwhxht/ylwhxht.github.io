@@ -1,4 +1,4 @@
-name: Refresh Scholar and GitHub metrics
+name: Sync Scholar papers, citations and GitHub stars
 
 on:
   schedule:
@@ -25,7 +25,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/metrics"
           "$RUNNER_TEMP/metrics/bin/pip" install -r google_scholar_crawler/requirements.txt
           "$RUNNER_TEMP/metrics/bin/python" -m unittest discover -s google_scholar_crawler -v
-      - name: Read public metrics
+      - name: Sync publications and public metrics
         id: collect
         continue-on-error: true
         run: '"$RUNNER_TEMP/metrics/bin/python" google_scholar_crawler/main.py'
@@ -33,11 +33,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- _data/metrics.json; then exit 0; fi
+          if git diff --quiet -- _data/metrics.json _data/papers.json; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- _data/metrics.json
-          git commit -m "Refresh public profile metrics"
+          git add -- _data/metrics.json _data/papers.json
+          git commit -m "Sync publications and public profile metrics"
           git push origin HEAD:master
           # A GITHUB_TOKEN push alone doesn't initiate a branch-based Pages build.
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
