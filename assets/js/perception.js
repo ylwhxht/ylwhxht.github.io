@@ -1,11 +1,13 @@
 // Project a deterministic, synthetic street scan into a transparent canvas.
 window.createPerceptionScene = function (canvas) {
   const g = canvas.getContext('2d');
-  if (!g) return { setRunning() {}, setTheme() {} };
+  if (!g) return { setRunning() {}, setTheme() {}, refresh() {} };
   const dark = ['#17416c','#1c6091','#388ac2','#57bff8','#68d9ff','#b4edff','#eeffff',
-    '#279c9f','#3bdcb8','#93ffdd','#ffa651','#ffdf9f','#76ffe1','#72baff','#07101b'];
+    '#279c9f','#3bdcb8','#93ffdd','#ffa651','#ffdf9f','#76ffe1','#72baff','#07101b',
+    '#c4edfc','#65acc8','#0d2e48','#071320','#ff764b'];
   const light = ['#c5d7e2','#97b7ce','#608eb8','#3377b2','#0872a3','#004973','#062f52',
-    '#308f89','#0a8278','#00564f','#da630c','#a04608','#007e70','#2071ca','#f4f8fa'];
+    '#308f89','#0a8278','#00564f','#da630c','#a04608','#007e70','#2071ca','#f4f8fa',
+    '#f9feff','#90c4d4','#164a68','#203247','#da4621'];
   let colors = dark, seed = 143, now = 0, running = false, frame, last;
   const R = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const { sin, cos, sqrt, PI } = Math;
@@ -38,7 +40,7 @@ window.createPerceptionScene = function (canvas) {
       pt(...high[i],c,2.7,0);
     }
   }
-  function car(x,y,v,bc) {
+  function car(x,y,v,bc,ego=false) {
     layer();
     const w=v?.99:.91, l=v?2.53:2.17, roof=v?2.18:1.5;
     const at=(u,t,h)=>[x+u*w,y+t*l,h];
@@ -85,7 +87,35 @@ window.createPerceptionScene = function (canvas) {
     edge([.95,-1,.32],[-.95,-1,.32],4);
     edge([1,.08,.91],[.78,.08,roof],4);
     for(const u of [-1,1])edge([u,.56,1],[1.18*u,.52,1.02],6);
-    if(bc)box(x,y,w+.21,l+.21,roof+.23,bc);
+    // Keep the sensing vehicle legible even in the side-by-side view.
+    if(ego){
+      layer();
+      const panel=(xyz,c,alpha=.91)=>face(xyz.map(p=>at(...p)),c,alpha);
+      for(let k=profile.length-1;k>0;k--){
+        const [a,h,r]=profile[k-1], [b,H,R]=profile[k];
+        panel([[-r,a,h],[r,a,h],[R,b,H],[-R,b,H]],k===3||k===7?17:15);
+      }
+      face([...side(1),at(1,1,.18),at(1,-1,.18)],16,.93);
+      panel([[.96,-.61,.93],[.81,-.30,1.4],[.8,.34,1.4],[.96,.64,.93]],17);
+      line([at(.96,.03,.93),at(.8,.03,1.44)],16,2,1);
+      line([at(1,-.94,.88),at(1,.92,.88)],15,1.35);
+      line([at(1,-.94,.26),at(1,.92,.26)],17,2);
+      for(const t of [-.63,.63]){
+        for(const [r,c] of [[.36,18],[.23,15],[.16,17],[.065,16]]){
+          face(Array.from({length:24},(_,i)=>at(1.017,t+r*cos(PI*i/12)/l,.36+r*sin(PI*i/12))),c,1);
+        }
+      }
+      panel([[-.93,-1,.76],[.93,-1,.76],[1,-1,.28],[.92,-1,.18],[-.94,-1,.18]],15);
+      line([at(-.94,-1,.29),at(.94,-1,.29)],17,2.2,.9);
+      line([at(-.25,-1,.48),at(.25,-1,.48)],17,3.6,1);
+      for(const u of [-1,1]){
+        line([at(.47*u,-1,.68),at(.91*u,-1,.68),at(.96*u,-.9,.68)],19,3.6,1);
+      }
+      const disk=(r,h)=>Array.from({length:33},(_,i)=>[x+r*cos(PI*i/16),y+r*sin(PI*i/16),h]);
+      for(const h of [1.53,1.6,1.67,1.74])face(disk(.22,h),17,1);
+      line(disk(.225,1.66),12,1.3,.92);face(disk(.22,1.77),15,1);
+    }
+    if(bc)box(x,y,w+.21,l+.21,roof+(ego?.45:.23),bc);
   }
   function tree(x,y,h,r) {
     for(let n=0;n<5;n++)dots([x+.09*cos(n*2),y+.09*sin(n*2),0],[x,y,h],n%2?2:3,.97,.13);
@@ -154,19 +184,20 @@ window.createPerceptionScene = function (canvas) {
   car(.24,12.97,true,10);
   car(-3.82,3.04,false,13);
   car(3.54,2.62,false,12);
-  car(.08,-4.55,false,12);
+  car(.08,-4.55,false,12,true);
   layer();
   tree(9.9,-3.53,4.71,1.4);
   tree(8,5.53,4.42,1.32);
   lightPole(6.62,-2.24,1);
-  let mask;
+  let mask, paired;
   function draw() {
     const W=canvas.width,H=canvas.height;
     if(!W||!H||!mask)return;
     g.setTransform(1,0,0,1,0,0);
     g.clearRect(0,0,W,H);
-    const scale=Math.min(W/620,H/425);
-    g.setTransform(scale,0,0,scale,W/2,H/2+16*scale);
+    const scale=paired?Math.min(W/785,H/451):Math.min(W/620,H/425);
+    const ox=paired?W*.741:W/2,oy=paired?H*.538:H/2;
+    g.setTransform(scale,0,0,scale,ox,oy+16*scale);
     const a=.57+.04*sin(now*.31), b=.48+.018*sin(now*.53), ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
     const sweep=((now+3.8)%8)*4.5-14;
     const wave=((now+2.7)%6)*2.85;
@@ -228,20 +259,31 @@ window.createPerceptionScene = function (canvas) {
     g.globalCompositeOperation='source-over';
   }
   function resize(){
-    const px=Math.min(window.devicePixelRatio||1,2);
+    const px=Math.min(2,Math.max(window.devicePixelRatio||1,canvas.clientWidth<450?1.6:1));
+    const pair=canvas.parentElement.dataset.mode==='both';
     const w=Math.round(canvas.clientWidth*px),h=Math.round(canvas.clientHeight*px);
-    if(!w||!h||mask&&canvas.width===w&&canvas.height===h)return;
+    if(!w||!h||mask&&paired===pair&&canvas.width===w&&canvas.height===h)return;
+    paired=pair;
     canvas.width=w;canvas.height=h;
     mask=document.createElement('canvas');mask.width=w;mask.height=h;
     const c=mask.getContext('2d');c.scale(w,h);
-    const fade=c.createRadialGradient(.5,.5,.32,.5,.5,.499);
+    const fade=paired?c.createRadialGradient(.75,.505,.20,.75,.505,.468):c.createRadialGradient(.5,.5,.32,.5,.5,.499);
     fade.addColorStop(0,'#000');fade.addColorStop(.51,'rgba(0,0,0,.64)');fade.addColorStop(1,'rgba(0,0,0,0)');
     c.fillStyle=fade;c.fillRect(0,0,1,1);
+    if (paired) {
+      c.globalCompositeOperation="destination-in";
+      const cut=c.createLinearGradient(.474,.465,.661,.54);
+      cut.addColorStop(.37,"#0000");cut.addColorStop(.83,"#000");
+      c.fillStyle=cut;c.fillRect(0,0,1,1);
+      const edge=c.createLinearGradient(.91,0,1,0);
+      edge.addColorStop(0,"#000");edge.addColorStop(1,"#0000");
+      c.fillStyle=edge;c.fillRect(0,0,1,1);
+    }
     draw();
   }
   function loop(time){
     if(!running)return;
-    if(time-last>=1000/25-1){
+    if(time-last>=1000/(paired?19:25)-1){
       now+=Math.min(.08,(time-last)*.001);
       last=time;draw();
     }
@@ -250,6 +292,7 @@ window.createPerceptionScene = function (canvas) {
   resize();
   const ro=new ResizeObserver(resize);ro.observe(canvas);
   return {
+    refresh: resize,
     setRunning(value){
       if (running===!!value)return;
       running=!!value;

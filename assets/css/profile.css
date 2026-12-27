@@ -86,6 +86,7 @@ summary svg{stroke-width:3}
 .scene{position:relative;align-self:stretch;min-height:clamp(345px,28vw,390px)}
 .scene-grid{position:absolute;inset:-4% -4% -5% -8%;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse closest-side,black 60%,transparent 100%);opacity:.34}
 .viewport{display:block;width:108%;height:119%;position:absolute;top:-10%;left:-5%}
+.scene[data-mode=both] .viewport{width:106%;left:-3%;top:-11%;height:110%}
 .scene figcaption{display:flex;align-items:center;gap:4px;color:var(--dim);position:absolute;bottom:-10px;left:5%;font-size:13px;font-weight:500}
 .scene figcaption button{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;line-height:1.5;background:color-mix(in srgb,var(--bg) 76%,transparent);border:1px solid transparent;transition:background .2s,color .2s}
 .scene figcaption button[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--panel) 92%,var(--accent));border-color:color-mix(in srgb,var(--accent) 23%,transparent)}
@@ -94,12 +95,15 @@ summary svg{stroke-width:3}
 #motion .ico{height:15px;width:15px;stroke-width:3}
 #motion .ico+svg{fill:currentColor;stroke-width:1}
 /* Counts and first-author work */
-.stats{display:grid;grid-template-columns:repeat(6,1fr);padding:24px 0;border-block:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr) 1.25fr;padding:24px 0;border-block:1px solid var(--line)}
 .stats>div{text-align:center;position:relative}
 .stats>div+div:before{content:"";position:absolute;width:1px;height:68%;background:var(--line);left:0;top:16%}
 .stats strong{display:block;font-size:36px;line-height:1.12;font-weight:600;letter-spacing:-.045em;color:var(--ink);font-variant-numeric:tabular-nums}
 .stats>div:nth-child(3) strong,.stats>div:nth-child(4) strong{color:var(--accent)}
 .stats>div>span{color:var(--dim);font-size:13.5px;display:block;margin-top:6px}
+.downloads a{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;color:var(--dim)}
+.downloads a:hover,.downloads a:hover strong{color:var(--accent)}
+.stats>div>span,.downloads span{line-height:1.5;text-wrap:balance}
 .highlights{padding-top:37px}
 h2{font-size:28px;line-height:1.35;font-weight:650;display:flex;align-items:baseline;gap:13px;letter-spacing:-.025em}
 h2 small{color:var(--dim);font-size:16px;font-weight:400;letter-spacing:0}
@@ -217,7 +221,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:1190px){
   .wrap{width:92%}.hero{grid-template-columns:49% 51%}.portrait{width:90px}.identity{gap:20px}.bio p{font-size:15px}.bio p.en{font-size:16px}
   nav{gap:18px}.picks{gap:10px}.pick{padding-inline:14px}.emblem{width:55px;right:15px;top:calc(50% - 27px)}.social>a{padding-inline:14px}
-  .stats>div>span{font-size:13px}
+  .stats>div>span,.downloads a{font-size:13px}
 }
 @media(max-width:1030px){
   :root{--bar:64px}.brand{font-size:19px;gap:8px}.brand svg{width:28px}
@@ -229,7 +233,7 @@ body:has(dialog[open]){overflow:hidden}
   .social{gap:7px}.social>a{padding-inline:13px;font-size:14px;gap:6px}
   .scene{min-height:290px;align-self:center;height:90%;max-height:34vw}
   .hero{grid-template-columns:51% 49%}.identity{gap:17px}.portrait{width:80px}h1{font-size:39px;gap:13px}.affiliation{font-size:14px}
-  .stats strong{font-size:31px}.stats>div>span{font-size:12px}
+  .stats strong{font-size:31px}.stats>div>span,.downloads a{font-size:12px}
   .pick strong{font-size:18px}.pick[data-pick="sunshine-to-rainstorm"] strong{font-size:16px}.pick[data-pick="sunshine-to-rainstorm"] .emblem{width:36px;right:10px;top:9px}
   .emblem{width:45px;top:calc(50% - 22px);right:11px}.education li{grid-template-columns:164px 48px 1fr auto;gap:14px}.gallery{gap:15px}.distinctions{gap:4%}.awards li{gap:14px}
 }
@@ -239,7 +243,12 @@ body:has(dialog[open]){overflow:hidden}
   .bio p,.bio p.en{font-size:16px;margin:22px 0 15px}.social{margin-top:21px;gap:10px}.social>a{padding-inline:16px}
   .scene{width:min(100%,560px);height:auto;min-height:0;max-height:none;aspect-ratio:1.55;margin-top:24px}
   .viewport{height:107%;top:-4%;width:100%;left:0}.scene figcaption{left:0;font-size:12px;bottom:-30px}#motion{right:0;bottom:-30px}.scene{margin-bottom:32px}
-  .stats{grid-template-columns:repeat(3,1fr);gap:23px 0;padding:20px 0}.stats>div:nth-child(4):before{display:none}
+  .scene[data-mode=both] .viewport{height:111%;top:-8%;width:104%;left:-2%}
+  .stats{grid-template-columns:repeat(12,1fr);gap:21px 0;padding:20px 0}
+  .stats>div{grid-column:span 3}.stats>div:nth-child(n+5){grid-column:span 4}
+  .stats>div:nth-child(5):before{display:none}
+  .scene figcaption button{gap:5px;padding-inline:7px}
+  .stats>div>span,.downloads a{font-size:12px}
   .paper.featured{grid-template-columns:190px 1fr;gap:20px}.paper h3,.featured h3{font-size:18px}.tools{gap:14px}.search{width:100%}
   .search input{font-size:16px}.education li{grid-template-columns:50px 1fr auto;gap:4px 16px}.education .time{grid-column:2}.education img{grid-column:1;grid-row:1/3}.education small{grid-column:3;grid-row:1}.education div{grid-column:2/4}
   .distinctions{grid-template-columns:1fr;gap:0}.experience,.gallery{grid-template-columns:1fr;gap:25px}
@@ -281,7 +290,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:380px){.pick[data-pick="l4dr"] .emblem,.pick[data-pick="tpami-survey"] .emblem{display:none}}
 @media(max-width:350px){
-  .scene figcaption button{padding:7px 6px;font-size:11px}.social>a{padding:0 6px;font-size:12.5px}.social>a.primary .ico{display:none}
+  .scene figcaption button{padding:7px 4px;font-size:11px}.social>a{padding:0 6px;font-size:12.5px}.social>a.primary .ico{display:none}
 }
 @media(max-width:450px){
   .pick .micro{column-gap:5px}.micro>*+*::before{padding-right:5px}
@@ -293,6 +302,9 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:350px){
   html[lang=en] .filters{gap:1px}html[lang=en] .filters button{padding-inline:3px;font-size:11.5px}
+}
+@media(min-width:821px) and (max-width:1030px){
+  .scene figcaption{left:0;font-size:12px}.scene figcaption button{padding-inline:6px}
 }
 @media(prefers-reduced-motion:no-preference){
   .bio,.scene,.stats,.highlights{animation:enter .6s both cubic-bezier(.2,.7,.2,1)}

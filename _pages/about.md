@@ -11,6 +11,7 @@ redirect_from:
 {% assign scholar = site.data.metrics.scholar %}
 {% assign scholar_user = site.author.googlescholar | split: 'user=' | last | split: '&' | first %}
 {% assign github = site.data.metrics.github %}
+{% assign hf = site.data.metrics.huggingface %}
 {% assign published_papers = papers | where: "status", "published" %}
 {% assign accepted_papers = papers | where: "status", "accepted" %}
 {% assign formal_papers = published_papers | concat: accepted_papers %}
@@ -41,18 +42,19 @@ redirect_from:
         <a href="{{ site.author.googlescholar }}" itemprop="sameAs"><svg class="ico" aria-hidden="true"><use href="#i-scholar"/></svg> Scholar</a>
         <a href="https://github.com/{{ site.author.github }}" itemprop="sameAs"><i class="github" aria-hidden="true"></i> GitHub</a>
         <details id="networks"><summary aria-label="更多链接 / More profiles"><svg class="ico" aria-hidden="true"><use href="#i-dot"/></svg></summary>
-          <div><a href="{{ site.author.dblp }}">DBLP <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="{{ site.author.orcid }}">ORCID <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="{{ site.author.uri }}">CSDN <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></div>
+          <div><a href="https://huggingface.co/{{ site.author.huggingface }}" itemprop="sameAs">Hugging Face <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="{{ site.author.dblp }}">DBLP <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="{{ site.author.orcid }}">ORCID <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="{{ site.author.uri }}">CSDN <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></div>
         </details>
       </div>
     </div>
-    <figure class="scene">
+    <figure class="scene" data-mode="both">
       <div class="scene-grid"></div>
       <canvas id="view" class="viewport" aria-hidden="true"></canvas>
-      <canvas id="street" class="viewport" aria-hidden="true" hidden></canvas>
+      <canvas id="street" class="viewport" aria-hidden="true"></canvas>
       <figcaption class="js-only">
-        <span class="sr"><span class="zh">研究场景示意</span><span class="en" lang="en">Research illustrations</span></span>
-        <button type="button" data-scene="view" aria-controls="view" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg><span class="zh">具身导航</span><span class="en" lang="en">Navigation</span></button>
-        <button type="button" data-scene="street" aria-controls="street" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg><span class="zh">三维感知</span><span class="en" lang="en">3D perception</span></button>
+        <span class="sr"><span class="zh">室内机器人导航与道路车辆感知点云动画</span><span class="en" lang="en">Point cloud animations of robot navigation indoors and vehicle detection on a road</span></span>
+        <button type="button" data-scene="both" aria-controls="view street" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-pair"/></svg><span class="zh">双场景</span><span class="en" lang="en">Both</span></button>
+        <button type="button" data-scene="view" aria-controls="view" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg><span class="zh">机器人导航</span><span class="en" lang="en">Robotics</span></button>
+        <button type="button" data-scene="street" aria-controls="street" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-auto"/></svg><span class="zh">车辆感知</span><span class="en" lang="en">Driving</span></button>
       </figcaption>
       <button id="motion" class="js-only" type="button" aria-label="暂停动画" hidden><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
     </figure>
@@ -66,6 +68,7 @@ redirect_from:
     <div><strong data-num>{{ total_first }}</strong><span><span class="zh">一作论文</span><span class="en" lang="en">First-author papers</span></span></div>
     <div><strong data-num>{{ scholar.citations }}</strong><span><span class="zh">学术引用</span><span class="en" lang="en">Citations</span></span></div>
     <div><strong data-num>{{ github.stars }}</strong><span><span class="zh">GitHub Stars</span><span class="en" lang="en">GitHub stars</span></span></div>
+    <div class="downloads"><a href="https://huggingface.co/{{ hf.author }}"><strong data-num data-downloads>{{ hf.downloads }}</strong><span class="zh">Hugging Face 下载</span><span class="en" lang="en">Hugging Face downloads</span></a></div>
   </div>
   <section class="highlights" id="highlights">
     <div class="title-line"><h2><span class="zh">一作代表作</span><span class="en" lang="en">First-author highlights</span><small aria-hidden="true">First-author highlights</small></h2><a class="textlink" href="#-lwzl"><span class="zh">全部论文</span><span class="en" lang="en">All papers</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
@@ -105,6 +108,7 @@ redirect_from:
       <small class="metrics">
         <a href="{{ site.author.googlescholar | escape }}">Google Scholar</a> · {{ scholar.citations }} <span class="zh">次引用</span><span class="en" lang="en">citations</span> · h-index {{ scholar.h_index }} · i10-index {{ scholar.i10_index }} · <time datetime="{{ scholar.updated }}">{{ scholar.updated | slice: 0, 10 }}</time>
         <em></em> <a href="https://github.com/{{ site.author.github }}?tab=repositories">GitHub Stars</a> · {{ github.stars }} · <time datetime="{{ github.updated }}">{{ github.updated | slice: 0, 10 }}</time>
+        <em></em> <a href="https://huggingface.co/{{ hf.author }}">Hugging Face</a> · <span class="zh">累计下载</span><span class="en" lang="en">All-time downloads</span> <span data-downloads>{{ hf.downloads }}</span> · <time datetime="{{ hf.updated }}">{{ hf.updated | slice: 0, 10 }}</time>
       </small>
     </div>
     <div class="tools js-only">

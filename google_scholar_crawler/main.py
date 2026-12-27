@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 from bs4 import BeautifulSoup
 import yaml
 
+from huggingface_stats import huggingface_metrics
 from publications import sync_publications
 
 
@@ -184,6 +185,7 @@ def main():
     sources = {
         "scholar": load_scholar,
         "github": lambda: github_metrics(papers, author["github"], download),
+        "huggingface": lambda: huggingface_metrics(author["huggingface"]),
     }
     result, failures = refresh(previous, sources, timestamp)
     if not sources.keys() <= result.keys():
@@ -192,12 +194,14 @@ def main():
     METRICS.write_text(content, encoding="utf-8", newline="\n")
     if papers != original:
         PAPERS.write_text(json.dumps(papers, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    s, g = result["scholar"], result["github"]
+    s, g, hf = result["scholar"], result["github"], result["huggingface"]
     report = (f"Scholar ({s['updated']}): {s['citations']} citations, h-index {s['h_index']}, "
               f"i10-index {s['i10_index']}, {len(s['papers'])} matched papers.  \n"
               f"Homepage: {len(papers)} papers, {len(papers) - len(original)} added, "
               f"{sum(bool(p.get('first')) for p in papers)} first-authored.  \n"
-              f"GitHub ({g['updated']}): {g['stars']} stars, {len(g['projects'])} linked projects.")
+              f"GitHub ({g['updated']}): {g['stars']} stars, {len(g['projects'])} linked projects.  \n"
+              f"Hugging Face ({hf['updated']}): {hf['downloads']} all-time downloads "
+              f"({hf['models']} from models, {hf['datasets']} from datasets).")
     print(report)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:

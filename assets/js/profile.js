@@ -125,9 +125,17 @@
     const pref = localStorage.getItem('xh-motion');
     if (pref === 'off') running = false;
   } catch (_) {}
-  let renderer, visible = true;
+  const downloads = new Intl.NumberFormat("en-US");
+  all('[data-downloads]').forEach(el => {
+    if (/^\d+$/.test(el.textContent)) el.textContent = downloads.format(Number(el.textContent));
+  });
+  const scene = $('.scene'), choices = all('[data-scene]');
+  const displays = [];
+  let visible = true;
   function syncMotion() {
-    renderer?.setRunning(running && visible && !document.hidden);
+    for (const {canvas, render} of displays) {
+      render.setRunning(running && !canvas.hidden && visible && !document.hidden);
+    }
     motion.setAttribute('aria-pressed', String(running));
     label(motion, running ? text('暂停动画','Pause animation') : text('播放动画','Play animation'));
   }
@@ -135,12 +143,13 @@
     const dark = root.dataset.theme === 'dark';
     label($('#theme'), dark ? text('切换为浅色','Use light theme') : text('切换为深色','Use dark theme'));
     label($('#language'), text('Switch to English', '切换为中文'));
-    label($('[data-scene=view]'), text('具身导航示意图','Embodied navigation illustration'));
-    label($('[data-scene=street]'), text('三维感知示意图','3D perception illustration'));
+    label($('[data-scene=both]'), text('同时显示两个场景','Show both scenes'));
+    label($('[data-scene=view]'), text('室内机器人导航','Indoor robot navigation'));
+    label($('[data-scene=street]'), text('道路车辆感知','Vehicle perception on the road'));
     label(query, text('搜索论文、作者或年份', 'Search titles, authors or years'));
     query.placeholder = query.title;
     $('meta[name="theme-color"]').content = dark ? '#07101b' : '#f4f8fa';
-    renderer?.setTheme(root.dataset.theme);
+    displays.forEach(({render}) => render.setTheme(root.dataset.theme));
     menuState(false);
     syncMotion();
     showPapers();
@@ -171,29 +180,24 @@
     if (e.matches) running = false;
     syncMotion();
   });
-  // Only construct the street scene if it is selected. Run the visible scene only.
-  const scenes = { view: window.createSpatialScene, street: window.createPerceptionScene };
-  const choices = all('[data-scene]');
-  const displays = {};
-  function selectScene(id) {
-    const canvas = document.getElementById(id);
-    renderer?.setRunning(false);
-    choices.forEach(button => {
-      const selected = button.dataset.scene === id;
-      document.getElementById(button.dataset.scene).hidden = !selected;
-      button.setAttribute('aria-pressed', String(selected));
-    });
-    if (!displays[id]) displays[id] = scenes[id](canvas);
-    renderer = displays[id];
-    renderer.setTheme(root.dataset.theme);
+  function selectScene(mode) {
+    scene.dataset.mode = mode;
+    choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scene === mode)));
+    for (const {canvas, render} of displays) {
+      canvas.hidden = mode !== 'both' && mode !== canvas.id;
+      if (!canvas.hidden) render.refresh();
+    }
     syncMotion();
   }
-  if (window.ResizeObserver && scenes.view && scenes.street) {
+  if (window.ResizeObserver && window.createSpatialScene && window.createPerceptionScene) {
+    for (const [id, create] of [['view', window.createSpatialScene], ['street', window.createPerceptionScene]]) {
+      const canvas = document.getElementById(id);
+      displays.push({canvas, render: create(canvas)});
+    }
     choices.forEach(button => button.onclick = () => selectScene(button.dataset.scene));
-    selectScene('view');
     motion.hidden = false;
   } else {
-    $('.scene').hidden = true;
+    scene.hidden = true;
   }
   if ('IntersectionObserver' in window) {
     const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncMotion(); });

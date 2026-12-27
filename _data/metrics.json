@@ -112,5 +112,12 @@
       }
     },
     "updated": "2026-12-28T03:30+08:00"
+  },
+  "huggingface": {
+    "author": "hx24",
+    "downloads": 35727,
+    "models": 0,
+    "datasets": 35727,
+    "updated": "2026-12-28T03:33+08:00"
   }
 }

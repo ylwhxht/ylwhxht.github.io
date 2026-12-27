@@ -1,4 +1,4 @@
-name: Sync Scholar papers, citations and GitHub stars
+name: Sync publications, citations, stars and Hugging Face downloads
 
 on:
   schedule:

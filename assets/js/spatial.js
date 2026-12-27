@@ -1,7 +1,7 @@
 // Project a deterministic, indoor point cloud into a transparent canvas.
 window.createSpatialScene = function (canvas) {
   const g = canvas.getContext('2d');
-  if (!g) return { setRunning() {}, setTheme() {} };
+  if (!g) return { setRunning() {}, setTheme() {}, refresh() {} };
   const dark = ['#153956','#205d89','#388ac2','#57bff8','#68d9ff','#b4edff','#eeffff',
     '#279c9f','#3bdcb8','#93ffdd','#ffa651','#ffdf9f','#76ffe1','#72baff','#07101b'];
   const light = ['#c5d7e2','#97b7ce','#608eb8','#3377b2','#0872a3','#004973','#062f52',
@@ -248,14 +248,15 @@ window.createSpatialScene = function (canvas) {
     const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.049);
     for(let j=0;j<=n;j++)route.push([p[0]+(q[0]-p[0])*j/n,p[1]+(q[1]-p[1])*j/n,.063]);
   }
-  let mask;
+  let mask, paired;
   function draw() {
     const W=canvas.width,H=canvas.height;
     if(!W||!H||!mask)return;
     g.setTransform(1,0,0,1,0,0);
     g.clearRect(0,0,W,H);
-    const scale=Math.min(W/620,H/425);
-    g.setTransform(scale,0,0,scale,W/2,H/2+48*scale);
+    const scale=paired?Math.min(W/856,H/526):Math.min(W/620,H/425);
+    const ox=paired?W*.344:W/2,oy=paired?H*.461:H/2;
+    g.setTransform(scale,0,0,scale,ox,oy+48*scale);
     const a=.645+.041*sin(now*.37), b=.564+.015*sin(now*.41), ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
     const sweep=(now*.89+4)%9-4.5;
 
@@ -302,11 +303,12 @@ window.createSpatialScene = function (canvas) {
       grad.addColorStop(0,colors[c]);grad.addColorStop(1,colors[c]+'00');
       g.fillStyle=grad;g.globalAlpha=.38;g.fillRect(u-r,v-r,r*2,r*2);
     }
-    // Route through the opening. Cumulative samples give constant travel speed.
-    const f=(now*.081+.27)%1;
-    const progress=Math.min(1,f*1.14);
-    const d=Math.round((route.length-1)*progress);
-    const [x,y]=route[d];
+    // The same route is traversed in both directions, easing to a stop at the ends.
+    const progress=.5-.5*cos(now*.32+1.08);
+    const distance=(route.length-1)*progress;
+    const d=Math.floor(distance), next=route[Math.min(d+1,route.length-1)];
+    const x=route[d][0]+(next[0]-route[d][0])*(distance-d);
+    const y=route[d][1]+(next[1]-route[d][1])*(distance-d);
     g.lineCap='round';g.lineJoin='round';
     trace(route,12,9,.09);trace(route,12,4.6,.26);trace(route,12,1.75,.96);
     trace(route.slice(0,d+1),6,1,.94);
@@ -321,51 +323,100 @@ window.createSpatialScene = function (canvas) {
     trace([[tx,ty,tz+.49],[tx,ty,tz+.9]],11,1.25,.85);
     const dz=tz+.96+.04*pulse;
     trace([[tx,ty,dz+.146],[tx+.137,ty,dz],[tx,ty,dz-.146],[tx-.137,ty,dz],[tx,ty,dz+.146]],11,1.38,1);
-    // Mobile robot with a stereo sensor and an active scan.
-    const opacity=Math.min(1,f*29,(1-f)*25);
-    function robot(v,c,w,a=1,fill=false){trace(v,c,w,a*opacity,fill);}
-    function part(cx,cy,z,r,h,color) {
-      const hub=ring(cx,cy,z+h,r),foot=ring(cx,cy,z,r);
-      const front=pts=>[...pts.slice(29),...pts.slice(1,6)];
-      const side=[...front(foot),...front(hub).reverse()];
-      robot(side,14,1,1,true);robot(side,color,1,.41,true);
-      robot(front(foot),color,1.5);robot(hub,14,1,1,true);
-      robot(hub,color,1,.42,true);robot(hub,color,1.5);
+    // A wheeled service robot. The head pans independently of the base.
+    const phase=(now*.92+.24)%1;
+    trace(ring(x,y,.06,.53+.68*phase),8,1.45,.69*(1-phase));
+    trace(ring(x,y,.04,.51),12,1.55);
+    trace(ring(x,y,.04,.48),8,1,.28,true);
+    const angle=a+.24+.19*sin(now*1.1), right=cos(angle), front=sin(angle);
+    const local=(u,v,h)=>[x+right*u+front*v,y+front*u-right*v,h];
+    const shell=(z,w,h,depth,offset=0,exponent=.72)=>{
+      const rim=[];
+      for(let i=0;i<=40;i++){
+        const t=PI*i/20, round=n=>Math.sign(n)*Math.abs(n)**exponent;
+        rim.push(local(offset+w*round(cos(t)),depth*round(sin(t)),z+h));
+      }
+      return rim;
+    };
+    function plane(points,fill,stroke,width=1,alpha=1){
+      path(points);g.globalAlpha=alpha;g.fillStyle=fill;g.fill();
+      if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke();}
     }
-    const phase=(now*1.01+.26)%1;
-    robot(ring(x,y,.06,.45+.73*phase),8,1.24,.7*(1-phase));
-    robot(ring(x,y,.05,.427),12,1.41);
-    robot(ring(x,y,.05,.37),8,1,.21,true);
-    part(x,y,.096,.3,.182,4);
-    part(x,y,.276,.186,.186,5);
-    part(x,y,.458,.304,.247,5);
-    robot(ring(x,y,.59,.272).slice(31,48),14,5.3);
-    for(const dx of [-.092,.092]) {
-      const p=x+.183+dx*ca,q=y-.251+dx*sa;
-      robot([[p,q,.563],[p,q,.612]],9,2.8);
+    const enamel=colors===dark?'#c5ecfa':'#f6fdff';
+    const rimColor=colors===dark?'#abf8fe':'#12567e';
+    const steel=colors===dark?'#549ab3':'#93b9cd', rubber='#10273b';
+    function housing(bottom,top,base,cap,outline=rimColor){
+      plane([...bottom.slice(0,21),...top.slice(0,21).reverse()],base,outline,1.1);
+      plane(top,cap,outline,1.2);
     }
-    part(x,y,.718,.119,.093,12);
-    beam(x,y,.784,12,17);
+    housing(ring(x,y,.07,.358),ring(x,y,.26,.373),rubber,steel);
+    for(const side of [-1,1]){
+      const wheel=Array.from({length:25},(_,i)=>local(side*.335,.185*cos(i*PI/12),.2+.179*sin(i*PI/12)));
+      plane(wheel,rubber,colors[3],1.2);
+    }
+    housing(ring(x,y,.235,.397),ring(x,y,.354,.37),steel,enamel);
+    trace(ring(x,y,.29,.403).slice(30,48),12,2.55);
+    housing(shell(.355,.23,0,.21),shell(.76,.315,0,.235),steel,enamel);
+    trace([local(-.135,.24,.614),local(.136,.24,.614)],1,4);
+    trace([local(-.101,.25,.62),local(.085,.25,.62)],9,1.9);
+    for(const side of [-1,1]){
+      const arm=[local(side*.31,.008,.694),local(side*.425,.057,.505),local(side*.395,.225,.44)];
+      trace(arm,14,11);trace(arm,5,8);
+      trace(arm.slice(1),3,7);
+      housing(shell(.637,.095,0,.107,side*.345),shell(.777,.113,0,.137,side*.345),steel,enamel);
+    }
+    housing(ring(x,y,.76,.16),ring(x,y,.923,.16),rubber,steel);
+    const bob=.014*sin(now*2.2);
+    const base=shell(.914+bob,.355,0,.25), brow=shell(1.024+bob,.456,0,.309);
+    const crown=shell(1.361+bob,.457,0,.334),top=shell(1.45+bob,.368,0,.264);
+    housing(base,brow,steel,steel);housing(brow,crown,enamel,enamel);
+    housing(crown,top,enamel,enamel);
+    // Tilt the optical visor up toward the target. Both lenses blink together.
+    function optic(u,h){
+      return local(u,.35-.36*u*u-.38*h,1.225+h+bob);
+    }
+    const glass=Array.from({length:49},(_,i)=>{
+      const t=i*PI/24, r=k=>Math.sign(k)*Math.abs(k)**.6;
+      return optic(.392*r(cos(t)),.163*r(sin(t)));
+    });
+    plane(glass,'#081f32',colors[2],1.3);
+    const blink=.056*Math.min(1,.08+Math.abs(sin(now*.82+1))*24);
+    for(const u of [-.164,.164]){
+      const lens=[optic(u,-blink),optic(u,blink)];
+      path(lens);g.lineWidth=4.3;g.strokeStyle='#64ffed';
+      g.shadowBlur=6*scale;g.shadowColor='#4bfaff';g.stroke();g.shadowBlur=0;
+    }
+    housing(ring(x,y,1.452+bob,.151),ring(x,y,1.547+bob,.146),rubber,colors[8]);
+    trace(ring(x,y,1.504+bob,.156).slice(30,48),9,1.52);
+    beam(x,y,1.558+bob,12,12);
     g.setTransform(1,0,0,1,0,0);
     g.globalAlpha=1;g.globalCompositeOperation='destination-in';
     g.drawImage(mask,0,0);
     g.globalCompositeOperation='source-over';
   }
   function resize(){
-    const px=Math.min(window.devicePixelRatio||1,2);
+    const px=Math.min(2,Math.max(window.devicePixelRatio||1,canvas.clientWidth<450?1.6:1));
+    const pair=canvas.parentElement.dataset.mode==='both';
     const w=Math.round(canvas.clientWidth*px),h=Math.round(canvas.clientHeight*px);
-    if(!w||!h||mask&&canvas.width===w&&canvas.height===h)return;
+    if(!w||!h||mask&&paired===pair&&canvas.width===w&&canvas.height===h)return;
+    paired=pair;
     canvas.width=w;canvas.height=h;
     mask=document.createElement('canvas');mask.width=w;mask.height=h;
     const c=mask.getContext('2d');c.scale(w,h);
-    const fade=c.createRadialGradient(.5,.5,.39,.5,.5,.59);
+    const fade=paired?c.createRadialGradient(.344,.46,.277,.344,.46,.48):c.createRadialGradient(.5,.5,.39,.5,.5,.59);
     fade.addColorStop(0,'#000');fade.addColorStop(.61,'rgba(0,0,0,.79)');fade.addColorStop(1,'rgba(0,0,0,0)');
     c.fillStyle=fade;c.fillRect(0,0,1,1);
+    if (paired) {
+      c.globalCompositeOperation="destination-in";
+      const cut=c.createLinearGradient(.474,.465,.661,.54);
+      cut.addColorStop(.35,"#000");cut.addColorStop(.75,"#0000");
+      c.fillStyle=cut;c.fillRect(0,0,1,1);
+    }
     draw();
   }
   function loop(time){
     if(!running)return;
-    if(time-last>=1000/22-1){
+    if(time-last>=1000/(paired?19:22)-1){
       now+=Math.min(.08,(time-last)*.001);
       last=time;draw();
     }
@@ -374,6 +425,7 @@ window.createSpatialScene = function (canvas) {
   resize();
   const ro=new ResizeObserver(resize);ro.observe(canvas);
   return {
+    refresh: resize,
     setRunning(value){
       if (running===!!value)return;
       running=!!value;
