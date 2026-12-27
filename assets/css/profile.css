@@ -42,12 +42,12 @@ nav a[aria-current]{color:var(--accent)}
 nav a:before{content:"";position:absolute;bottom:-1px;width:100%;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
 nav a[aria-current]:before,nav a:hover:before{transform:scaleX(1)}
 .switches{gap:8px}
-.switches button,#motion,dialog button{height:38px;min-width:38px;border-radius:9px;justify-content:center;gap:6px;font-size:14px;color:var(--copy);font-weight:600}
-.switches .ico,#motion .ico{width:19px;height:19px}
+.switches button,dialog button{height:38px;min-width:38px;border-radius:9px;justify-content:center;gap:6px;font-size:14px;color:var(--copy);font-weight:600}
+.switches .ico{width:19px;height:19px}
 .switches #language{padding:0 8px}
 #theme{border:1px solid var(--line)}
-#menu,html[data-theme=dark] #theme svg+svg,html[data-theme=light] #theme svg:first-child,#menu[aria-expanded=false] svg+svg,#menu[aria-expanded=true] svg:first-child,#motion[aria-pressed=true] svg+svg,#motion[aria-pressed=false] svg:first-child{display:none}
-.switches button:hover,#motion:hover,dialog button:hover{color:var(--accent);background:var(--aqua)}
+#menu,html[data-theme=dark] #theme svg+svg,html[data-theme=light] #theme svg:first-child,#menu[aria-expanded=false] svg+svg,#menu[aria-expanded=true] svg:first-child{display:none}
+.switches button:hover,dialog button:hover{color:var(--accent);background:var(--aqua)}
 .progress{position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);height:1px;transform:scaleX(0);transform-origin:left center}
 /* Portrait and scan */
 .intro{position:relative;isolation:isolate;background:radial-gradient(ellipse 45% 72% at 70% 50%,rgba(42,139,225,.095),transparent),radial-gradient(ellipse 42% 75% at 18% 18%,rgba(30,180,174,.055),transparent)}
@@ -85,15 +85,8 @@ summary svg{stroke-width:3}
 .social summary .ico{width:19px;height:19px}
 .scene{position:relative;align-self:stretch;min-height:clamp(345px,28vw,390px)}
 .scene-grid{position:absolute;inset:-4% -4% -5% -8%;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse closest-side,black 60%,transparent 100%);opacity:.34}
-.viewport{display:block;width:108%;height:119%;position:absolute;top:-10%;left:-5%}
-.scene[data-mode=both] .viewport{width:106%;left:-3%;top:-11%;height:110%}
-.scene figcaption{display:flex;align-items:center;gap:4px;color:var(--dim);position:absolute;bottom:-10px;left:5%;font-size:13px;font-weight:500}
-.scene figcaption button{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;line-height:1.5;background:color-mix(in srgb,var(--bg) 76%,transparent);border:1px solid transparent;transition:background .2s,color .2s}
-.scene figcaption button[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--panel) 92%,var(--accent));border-color:color-mix(in srgb,var(--accent) 23%,transparent)}
-.scene figcaption button:hover{color:var(--accent)}
-#motion{position:absolute;right:1%;bottom:-10px;border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--bg) 70%,transparent);display:grid;place-items:center}
-#motion .ico{height:15px;width:15px;stroke-width:3}
-#motion .ico+svg{fill:currentColor;stroke-width:1}
+#motion{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:14px;-webkit-tap-highlight-color:transparent}
+.viewport{position:absolute;display:block;width:108%;height:min(119%,calc(100% + 70px));top:50%;transform:translateY(-50%);left:-4%;pointer-events:none}
 /* Counts and first-author work */
 .stats{display:grid;grid-template-columns:repeat(6,1fr) 1.25fr;padding:24px 0;border-block:1px solid var(--line)}
 .stats>div{text-align:center;position:relative}
@@ -242,12 +235,10 @@ body:has(dialog[open]){overflow:hidden}
   .wrap{width:90%}.hero{display:flex;flex-direction:column;align-items:stretch;padding:40px 0 16px}.bio{max-width:none;padding:0}
   .bio p,.bio p.en{font-size:16px;margin:22px 0 15px}.social{margin-top:21px;gap:10px}.social>a{padding-inline:16px}
   .scene{width:min(100%,560px);height:auto;min-height:0;max-height:none;aspect-ratio:1.55;margin-top:24px}
-  .viewport{height:107%;top:-4%;width:100%;left:0}.scene figcaption{left:0;font-size:12px;bottom:-30px}#motion{right:0;bottom:-30px}.scene{margin-bottom:32px}
-  .scene[data-mode=both] .viewport{height:111%;top:-8%;width:104%;left:-2%}
+  .viewport{height:108%;width:106%;left:-3%}.scene{margin-bottom:17px}
   .stats{grid-template-columns:repeat(12,1fr);gap:21px 0;padding:20px 0}
   .stats>div{grid-column:span 3}.stats>div:nth-child(n+5){grid-column:span 4}
   .stats>div:nth-child(5):before{display:none}
-  .scene figcaption button{gap:5px;padding-inline:7px}
   .stats>div>span,.downloads a{font-size:12px}
   .paper.featured{grid-template-columns:190px 1fr;gap:20px}.paper h3,.featured h3{font-size:18px}.tools{gap:14px}.search{width:100%}
   .search input{font-size:16px}.education li{grid-template-columns:50px 1fr auto;gap:4px 16px}.education .time{grid-column:2}.education img{grid-column:1;grid-row:1/3}.education small{grid-column:3;grid-row:1}.education div{grid-column:2/4}
@@ -290,7 +281,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:380px){.pick[data-pick="l4dr"] .emblem,.pick[data-pick="tpami-survey"] .emblem{display:none}}
 @media(max-width:350px){
-  .scene figcaption button{padding:7px 4px;font-size:11px}.social>a{padding:0 6px;font-size:12.5px}.social>a.primary .ico{display:none}
+  .social>a{padding:0 6px;font-size:12.5px}.social>a.primary .ico{display:none}
 }
 @media(max-width:450px){
   .pick .micro{column-gap:5px}.micro>*+*::before{padding-right:5px}
@@ -302,9 +293,6 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:350px){
   html[lang=en] .filters{gap:1px}html[lang=en] .filters button{padding-inline:3px;font-size:11.5px}
-}
-@media(min-width:821px) and (max-width:1030px){
-  .scene figcaption{left:0;font-size:12px}.scene figcaption button{padding-inline:6px}
 }
 @media(prefers-reduced-motion:no-preference){
   .bio,.scene,.stats,.highlights{animation:enter .6s both cubic-bezier(.2,.7,.2,1)}

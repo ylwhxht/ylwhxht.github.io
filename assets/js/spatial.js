@@ -1,12 +1,10 @@
 // Project a deterministic, indoor point cloud into a transparent canvas.
-window.createSpatialScene = function (canvas) {
-  const g = canvas.getContext('2d');
-  if (!g) return { setRunning() {}, setTheme() {}, refresh() {} };
+window.createSpatialScene = function (g) {
   const dark = ['#153956','#205d89','#388ac2','#57bff8','#68d9ff','#b4edff','#eeffff',
     '#279c9f','#3bdcb8','#93ffdd','#ffa651','#ffdf9f','#76ffe1','#72baff','#07101b'];
   const light = ['#c5d7e2','#97b7ce','#608eb8','#3377b2','#0872a3','#004973','#062f52',
     '#308f89','#0a8278','#00564f','#da630c','#a04608','#007e70','#2071ca','#f4f8fa'];
-  let colors = dark, seed = 143, now = 0, running = false, frame, last;
+  let seed = 143;
   const R = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const { sin, cos, sqrt, PI } = Math;
   const layers = [];
@@ -227,12 +225,12 @@ window.createSpatialScene = function (canvas) {
   for(let i=0;i<=9;i++)line([[2.54+.14*i,-.31,.851],[2.54+.14*i,1.45,.851]],5,.53,.47);
   plank(3.19,.78,.856,.43,.41,.055,8);
   plank(3.28,.81,.914,.4,.38,.049,5);
-  for(const x of [2.96,3.51])for(const y of [-1.64,-1.14]){
-    line([[x,y,.53],[x+.24*(x-3.2),y-.12,.02]],3,2.3);
+  for(const x of [3.18,3.73])for(const y of [-1.64,-1.14]){
+    line([[x,y,.53],[x+.24*(x-3.46),y-.12,.02]],3,2.3);
   }
-  plank(2.88,-1.76,.49,.73,.71,.117,8);
-  for(let i=0;i<5;i++)line([[2.91+i*.164,-1.71,.6],[2.91+i*.164,-1.87,1.23]],4,i%4?1.3:2.4);
-  plank(2.86,-1.91,1.18,.77,.12,.167,5);
+  plank(3.1,-1.76,.49,.73,.71,.117,8);
+  for(let i=0;i<5;i++)line([[3.13+i*.164,-1.71,.6],[3.13+i*.164,-1.87,1.23]],4,i%4?1.3:2.4);
+  plank(3.08,-1.91,1.18,.77,.12,.167,5);
   const target=[2.91,.33,.854];
   const [tx,ty,tz]=target;
   round(tx,ty,tz,.157,.37,10,.183);
@@ -242,23 +240,28 @@ window.createSpatialScene = function (canvas) {
   line(handle,10,2.4,1);
 
   const route=[];
-  const waypoints=[[-1.92,-2.27],[-.47,-2.29],[.01,-2.18],[.26,-1.84],[.4,-.67],[.56,-.27],[.92,.12],[1.38,.312],[1.964,.331]];
+  const waypoints=[[-1.92,-2.27],[-.47,-2.29],[.01,-2.18],[.26,-1.84],[.4,-.67],[.56,-.27],[.92,.12],[1.38,.312],[1.745,.331]];
   for(let i=1;i<waypoints.length;i++) {
     const p=waypoints[i-1],q=waypoints[i];
     const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.049);
     for(let j=0;j<=n;j++)route.push([p[0]+(q[0]-p[0])*j/n,p[1]+(q[1]-p[1])*j/n,.063]);
   }
-  let mask, paired;
-  function draw() {
-    const W=canvas.width,H=canvas.height;
-    if(!W||!H||!mask)return;
-    g.setTransform(1,0,0,1,0,0);
-    g.clearRect(0,0,W,H);
-    const scale=paired?Math.min(W/856,H/526):Math.min(W/620,H/425);
-    const ox=paired?W*.344:W/2,oy=paired?H*.461:H/2;
-    g.setTransform(scale,0,0,scale,ox,oy+48*scale);
-    const a=.645+.041*sin(now*.37), b=.564+.015*sin(now*.41), ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
-    const sweep=(now*.89+4)%9-4.5;
+  return function draw(now, theme, scale, scatter) {
+    const colors = theme === 'light' ? light : dark;
+    g.setTransform(scale,0,0,scale,g.canvas.width/2,g.canvas.height/2+48*scale);
+    const a=.606-.157*sin((now-4.8)*.39), b=.55+.033*sin(now*.61), ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+    // The scanner travels with the robot. The swept plane highlights real 3D returns.
+    const t = Math.min(1, now / 7.58);
+    const progress = .11 + .89 * t * t * (3 - 2 * t);
+    const distance = (route.length - 1) * progress;
+    const d = Math.floor(distance), next = route[Math.min(d + 1, route.length - 1)];
+    const rx = route[d][0] + (next[0] - route[d][0]) * (distance - d);
+    const ry = route[d][1] + (next[1] - route[d][1]) * (distance - d);
+    const focus = Math.max(0, Math.min(1, (now - 6.25) / 1.1));
+    const bearing = Math.atan2(ty - ry, tx - rx);
+    const scan = time => bearing + (1 - focus) * (.83 * sin(time * 1.95) + .15);
+    const dx = cos(scan(now)), dy = sin(scan(now));
+    const hits = [];
 
     function path(points) {
       g.beginPath();
@@ -273,6 +276,7 @@ window.createSpatialScene = function (canvas) {
         g.globalAlpha=alpha;
         g.fillStyle=colors[c];g.fill();
       }
+      hits.length = 0;
       for(let i=0;i<obj.pts.length;i++){
         const data=obj.pts[i];
         g.fillStyle=colors[i];
@@ -281,11 +285,15 @@ window.createSpatialScene = function (canvas) {
           const x=data[l],y=data[l+1],z=data[l+2],t=y*ca-x*sa, k=52*34/(34+t*cb-z*sb);
           const u=(x*ca+y*sa)*k,v=(-t*sb-z*cb)*k;
           if(Math.abs(u)>330||Math.abs(v)>250||k<=0)continue;
-          const glow=Math.max(0,1-Math.abs(y-sweep)*.45);
-          const size=data[l+3]*(.48+.01*k)*(1+.27*glow);
+          const sx=x-rx, sy=y-ry, along=sx*dx+sy*dy;
+          if(along>.39 && along<4.5 && z<1.62 && Math.abs(sx*dy-sy*dx)<.044+.036*along) hits.push(u,v);
+          const size=data[l+3]*(.48+.01*k);
+          if(scatter && scatter(u,v,48,size,l))continue;
           g.fillRect(u-size/2,v-size/2,size,size);
         }
       }
+      g.fillStyle=colors[9];g.globalAlpha=.89*(1-focus);
+      for(let i=0;i<hits.length;i+=2)g.fillRect(hits[i]-1.15,hits[i+1]-1.15,2.3,2.3);
       for(const [v,c,width,alpha] of obj.lines){
         path(v);
         g.globalAlpha=alpha;g.strokeStyle=colors[c];g.lineWidth=width;g.stroke();
@@ -303,32 +311,70 @@ window.createSpatialScene = function (canvas) {
       grad.addColorStop(0,colors[c]);grad.addColorStop(1,colors[c]+'00');
       g.fillStyle=grad;g.globalAlpha=.38;g.fillRect(u-r,v-r,r*2,r*2);
     }
-    // The same route is traversed in both directions, easing to a stop at the ends.
-    const progress=.5-.5*cos(now*.32+1.08);
-    const distance=(route.length-1)*progress;
-    const d=Math.floor(distance), next=route[Math.min(d+1,route.length-1)];
-    const x=route[d][0]+(next[0]-route[d][0])*(distance-d);
-    const y=route[d][1]+(next[1]-route[d][1])*(distance-d);
-    g.lineCap='round';g.lineJoin='round';
-    trace(route,12,9,.09);trace(route,12,4.6,.26);trace(route,12,1.75,.96);
-    trace(route.slice(0,d+1),6,1,.94);
-    for(let i=0;i<route.length;i+=13){
-      const [u,v]=route[i];trace(ring(u,v,.045,.054),6,1,.94,true);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const x = rx, y = ry, sensor = [x, y, 1.53];
+    // Limit the fan at the edges of the open room and the desk.
+    function ray(at) {
+      const q = scan(at), u = cos(q), v = sin(q);
+      let len = Math.min(4.4, u > 0 ? (X-x)/u : (-X-x)/u, v > 0 ? (Y-y)/v : (-Y-y)/v);
+      const depth = (2.5-x)/u;
+      if(depth > 0 && y+v*depth > -.35 && y+v*depth < 1.5) len = Math.min(depth, len);
+      return [x+u*len, y+v*len, .04];
     }
-    trace(ring(1.964,.331,.04,.176),10,1.6);
-    const pulse=.5+.5*sin(now*3.1);
+    const extent = ray(now), strength = 1-focus;
+    for(let i=1;i<=20;i++){
+      const p = ray(now-i*.013), q = ray(now-(i-1)*.013);
+      trace([sensor,p,q],8,1,.19*(1-i/21)*strength,true);
+      trace([p,q],12,1.6,.85*(1-i/21)*strength);
+    }
+    trace([sensor,extent,[extent[0],extent[1],1.36]],8,1,.095*strength,true);
+    trace([sensor,extent],12,1.3,.76*strength);
+    trace([sensor,[extent[0],extent[1],1.36]],8,.92,.55*strength);
+
+    // A traveling wave follows the planned path. Visited segments cool to blue.
+    trace(route,12,10,.10);trace(route,12,4.8,.28);trace(route,12,1.7,.94);
+    trace(route.slice(0,d+1),13,2.2,.93);
+    for(let i=0;i<route.length;i+=13){
+      const [u,v]=route[i];trace(ring(u,v,.068,.049),6,1,.94,true);
+    }
+    for(let j=0;j<3;j++){
+      const f = (now*.37+j/3)%1;
+      const i = Math.floor(d + f*(route.length-1-d));
+      if(i <= d+2) continue;
+      const [u,v] = route[i];
+      trace(route.slice(Math.max(i-6,d),i+1),9,3.4,.84);
+      beam(u,v,.08,12,10);
+      trace(ring(u,v,.084,.06),6,1,1,true);
+    }
+    const pulse = .5+.5*sin(now*3.1);
+    trace(ring(1.745,.331,.04,.176),10,1.6);
     trace(ring(tx,ty,tz+.025,.314+.063*pulse),10,1.2,.99);
     trace(ring(tx,ty,tz+.031,.43+.09*pulse),10,.87,.56);
     beam(tx,ty,tz+.27,10,29);
-    trace([[tx,ty,tz+.49],[tx,ty,tz+.9]],11,1.25,.85);
-    const dz=tz+.96+.04*pulse;
-    trace([[tx,ty,dz+.146],[tx+.137,ty,dz],[tx,ty,dz-.146],[tx-.137,ty,dz],[tx,ty,dz+.146]],11,1.38,1);
+    const mark = focus === 1 ? 12 : 10;
+    // Track the cup in camera coordinates as it comes into view.
+    const depth = ty*ca-tx*sa, k = 52*34/(34+depth*cb-(tz+.2)*sb);
+    const u = (tx*ca+ty*sa)*k, v = (-depth*sb-(tz+.2)*cb)*k;
+    const radius = 18+(1-focus)*(5+2*pulse);
+    g.globalAlpha=.94;g.strokeStyle=colors[mark];g.lineWidth=1.65;
+    g.beginPath();
+    for(const sx of [-1,1])for(const sy of [-1,1]){
+      g.moveTo(u+sx*(radius-7),v+sy*radius);
+      g.lineTo(u+sx*radius,v+sy*radius);
+      g.lineTo(u+sx*radius,v+sy*(radius-7));
+    }
+    g.stroke();
+    if (focus > 0) {
+      trace([sensor,[tx,ty,tz+.22]],12,1.55,.85*focus);
+      trace(ring(tx,ty,tz+.04+.36*pulse,.24),12,2,focus);
+      beam(tx,ty,tz+.04+.36*pulse,12,19);
+    }
     // A wheeled service robot. The head pans independently of the base.
     const phase=(now*.92+.24)%1;
     trace(ring(x,y,.06,.53+.68*phase),8,1.45,.69*(1-phase));
     trace(ring(x,y,.04,.51),12,1.55);
     trace(ring(x,y,.04,.48),8,1,.28,true);
-    const angle=a+.24+.19*sin(now*1.1), right=cos(angle), front=sin(angle);
+    const angle=a+.24+.37*progress+.16*sin(now*1.54), right=cos(angle), front=sin(angle);
     const local=(u,v,h)=>[x+right*u+front*v,y+front*u-right*v,h];
     const shell=(z,w,h,depth,offset=0,exponent=.72)=>{
       const rim=[];
@@ -388,53 +434,6 @@ window.createSpatialScene = function (canvas) {
     }
     housing(ring(x,y,1.452+bob,.151),ring(x,y,1.547+bob,.146),rubber,colors[8]);
     trace(ring(x,y,1.504+bob,.156).slice(30,48),9,1.52);
-    beam(x,y,1.558+bob,12,12);
-    g.setTransform(1,0,0,1,0,0);
-    g.globalAlpha=1;g.globalCompositeOperation='destination-in';
-    g.drawImage(mask,0,0);
-    g.globalCompositeOperation='source-over';
-  }
-  function resize(){
-    const px=Math.min(2,Math.max(window.devicePixelRatio||1,canvas.clientWidth<450?1.6:1));
-    const pair=canvas.parentElement.dataset.mode==='both';
-    const w=Math.round(canvas.clientWidth*px),h=Math.round(canvas.clientHeight*px);
-    if(!w||!h||mask&&paired===pair&&canvas.width===w&&canvas.height===h)return;
-    paired=pair;
-    canvas.width=w;canvas.height=h;
-    mask=document.createElement('canvas');mask.width=w;mask.height=h;
-    const c=mask.getContext('2d');c.scale(w,h);
-    const fade=paired?c.createRadialGradient(.344,.46,.277,.344,.46,.48):c.createRadialGradient(.5,.5,.39,.5,.5,.59);
-    fade.addColorStop(0,'#000');fade.addColorStop(.61,'rgba(0,0,0,.79)');fade.addColorStop(1,'rgba(0,0,0,0)');
-    c.fillStyle=fade;c.fillRect(0,0,1,1);
-    if (paired) {
-      c.globalCompositeOperation="destination-in";
-      const cut=c.createLinearGradient(.474,.465,.661,.54);
-      cut.addColorStop(.35,"#000");cut.addColorStop(.75,"#0000");
-      c.fillStyle=cut;c.fillRect(0,0,1,1);
-    }
-    draw();
-  }
-  function loop(time){
-    if(!running)return;
-    if(time-last>=1000/(paired?19:22)-1){
-      now+=Math.min(.08,(time-last)*.001);
-      last=time;draw();
-    }
-    frame=requestAnimationFrame(loop);
-  }
-  resize();
-  const ro=new ResizeObserver(resize);ro.observe(canvas);
-  return {
-    refresh: resize,
-    setRunning(value){
-      if (running===!!value)return;
-      running=!!value;
-      if(running){last=performance.now();frame=requestAnimationFrame(loop);}
-      else cancelAnimationFrame(frame);
-    },
-    setTheme(theme){
-      const next=theme==='light'?light:dark;
-      if(colors!==next){colors=next;draw();}
-    }
+    beam(x,y,1.558+bob,12,17);
   };
 };

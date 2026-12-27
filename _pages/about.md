@@ -46,17 +46,12 @@ redirect_from:
         </details>
       </div>
     </div>
-    <figure class="scene" data-mode="both">
+    <figure class="scene js-only">
       <div class="scene-grid"></div>
-      <canvas id="view" class="viewport" aria-hidden="true"></canvas>
-      <canvas id="street" class="viewport" aria-hidden="true"></canvas>
-      <figcaption class="js-only">
-        <span class="sr"><span class="zh">室内机器人导航与道路车辆感知点云动画</span><span class="en" lang="en">Point cloud animations of robot navigation indoors and vehicle detection on a road</span></span>
-        <button type="button" data-scene="both" aria-controls="view street" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-pair"/></svg><span class="zh">双场景</span><span class="en" lang="en">Both</span></button>
-        <button type="button" data-scene="view" aria-controls="view" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg><span class="zh">机器人导航</span><span class="en" lang="en">Robotics</span></button>
-        <button type="button" data-scene="street" aria-controls="street" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-auto"/></svg><span class="zh">车辆感知</span><span class="en" lang="en">Driving</span></button>
-      </figcaption>
-      <button id="motion" class="js-only" type="button" aria-label="暂停动画" hidden><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
+      <button id="motion" type="button" aria-label="暂停动画" aria-describedby="scene-info">
+        <canvas class="viewport" aria-hidden="true"></canvas>
+      </button>
+      <figcaption id="scene-info" class="sr"><span class="zh">室内机器人寻找目标和室外车辆感知的循环点云动画</span><span class="en" lang="en">A looping point cloud animation of indoor robot navigation and outdoor vehicle perception</span></figcaption>
     </figure>
   </div>
 </section>

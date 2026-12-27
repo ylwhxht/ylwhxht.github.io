@@ -1,14 +1,12 @@
 // Project a deterministic, synthetic street scan into a transparent canvas.
-window.createPerceptionScene = function (canvas) {
-  const g = canvas.getContext('2d');
-  if (!g) return { setRunning() {}, setTheme() {}, refresh() {} };
+window.createPerceptionScene = function (g) {
   const dark = ['#17416c','#1c6091','#388ac2','#57bff8','#68d9ff','#b4edff','#eeffff',
     '#279c9f','#3bdcb8','#93ffdd','#ffa651','#ffdf9f','#76ffe1','#72baff','#07101b',
     '#c4edfc','#65acc8','#0d2e48','#071320','#ff764b'];
   const light = ['#c5d7e2','#97b7ce','#608eb8','#3377b2','#0872a3','#004973','#062f52',
     '#308f89','#0a8278','#00564f','#da630c','#a04608','#007e70','#2071ca','#f4f8fa',
     '#f9feff','#90c4d4','#164a68','#203247','#da4621'];
-  let colors = dark, seed = 143, now = 0, running = false, frame, last;
+  let seed = 143;
   const R = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const { sin, cos, sqrt, PI } = Math;
   const layers = [];
@@ -40,8 +38,9 @@ window.createPerceptionScene = function (canvas) {
       pt(...high[i],c,2.7,0);
     }
   }
-  function car(x,y,v,bc,ego=false) {
+  function car(x,y,v,bc,velocity,ego=false) {
     layer();
+    group.velocity=velocity;
     const w=v?.99:.91, l=v?2.53:2.17, roof=v?2.18:1.5;
     const at=(u,t,h)=>[x+u*w,y+t*l,h];
     const p=(u,t,h,c,s=1.22)=>pt(...at(u,t,h),c,s);
@@ -87,9 +86,10 @@ window.createPerceptionScene = function (canvas) {
     edge([.95,-1,.32],[-.95,-1,.32],4);
     edge([1,.08,.91],[.78,.08,roof],4);
     for(const u of [-1,1])edge([u,.56,1],[1.18*u,.52,1.02],6);
-    // Keep the sensing vehicle legible even in the side-by-side view.
+    // The sensor platform stays at the center of the moving coordinate frame.
     if(ego){
       layer();
+      group.velocity=0;
       const panel=(xyz,c,alpha=.91)=>face(xyz.map(p=>at(...p)),c,alpha);
       for(let k=profile.length-1;k>0;k--){
         const [a,h,r]=profile[k-1], [b,H,R]=profile[k];
@@ -154,15 +154,19 @@ window.createPerceptionScene = function (canvas) {
     pt(x,y,0,Math.abs(x)>5.45?1+Math.floor(R()*2):R()>.85?2:1,.95);
   }
   // Ground returns on concentric scan lines, with range-dependent spacing.
+  const sensor=[.08,-4.55,1.7];
+  layer();
+  group.velocity=0;
   for(let r=1.7;r<27;r+=.27+.018*r) {
     const arc=[];
     for(let a=0;a<6.29;a+=.145/r){
-      const x=r*sin(a),y=r*cos(a)-4.3;
+      const x=r*sin(a)+sensor[0],y=r*cos(a)+sensor[1];
       if(Math.abs(x)<10&&y>-12&&R()>.15)pt(x,y,0,R()>.92?3:1,.96,.06);
       if(r<10)arc.push([x,y,0]);
     }
     if(r<10&&Math.floor(r*10)%4===1)line(arc,2,.6,.41);
   }
+  layer();
   for(const u of [-1,1]){
     for(const [x,c] of [[5.45,5],[5.8,4],[6,3],[7.8,2],[9.2,2]])for(const [a,b] of [[-14,7.35],[12,29]]){
       dots([u*x,a,0],[u*x,b,0],c,1.32,.105);
@@ -180,35 +184,74 @@ window.createPerceptionScene = function (canvas) {
   lightPole(-5.97,6,1);
   lightPole(5.94,12,-1);
   const street = group;
-  car(-3.55,25.6,false,0);
-  car(.24,12.97,true,10);
-  car(-3.82,3.04,false,13);
-  car(3.54,2.62,false,12);
-  car(.08,-4.55,false,12,true);
+  car(-3.55,25.6,false,0,.9);
+  car(.24,12.97,true,10,.64);
+  car(-3.82,2.8,false,13,-.77);
+  car(3.54,2.32,false,12,1.47);
+  car(sensor[0],sensor[1],false,12,0,true);
+  const vehicle=group;
   layer();
   tree(9.9,-3.53,4.71,1.4);
   tree(8,5.53,4.42,1.32);
   lightPole(6.62,-2.24,1);
-  let mask, paired;
-  function draw() {
-    const W=canvas.width,H=canvas.height;
-    if(!W||!H||!mask)return;
-    g.setTransform(1,0,0,1,0,0);
-    g.clearRect(0,0,W,H);
-    const scale=paired?Math.min(W/785,H/451):Math.min(W/620,H/425);
-    const ox=paired?W*.741:W/2,oy=paired?H*.538:H/2;
-    g.setTransform(scale,0,0,scale,ox,oy+16*scale);
-    const a=.57+.04*sin(now*.31), b=.48+.018*sin(now*.53), ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
-    const sweep=((now+3.8)%8)*4.5-14;
-    const wave=((now+2.7)%6)*2.85;
+  return function draw(now, theme, scale, scatter) {
+    const colors = theme === 'light' ? light : dark;
+    g.setTransform(scale,0,0,scale,g.canvas.width/2,g.canvas.height/2+16*scale);
+    const a=.56+.125*sin((now-4.8)*.39), b=.525+.047*cos(now*.64), ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+    const sweep=t=>.95*sin(t*1.78), azimuth=sweep(now);
+    const dx=sin(azimuth),dy=cos(azimuth);
+    let travel=0;
     function path(points) {
       g.beginPath();
-      for(const [x,y,z] of points){
+      for(const [x,y0,z] of points){
+        const y=y0+travel;
         const t=y*ca-x*sa, k=25*31/(31+t*cb-z*sb);
         g.lineTo((x*ca+y*sa)*k,(-t*sb-z*cb)*k);
       }
     }
+    function stroke(points,c,width,alpha) {
+      path(points);
+      g.strokeStyle=colors[c];g.lineWidth=width;g.globalAlpha=alpha;g.stroke();
+    }
+    const at=(q,r,z=.065)=>[sensor[0]+r*sin(q),sensor[1]+r*cos(q),z];
+    function guidance(){
+      // Project the path into the lane. Chevrons flow toward the next vehicle.
+      const start=sensor[1]+2, end=8.6;
+      path([[-1.32,start,.04],[1.32,start,.04],[1.32,end,.04],[-1.32,end,.04]]);
+      g.fillStyle=colors[8];g.globalAlpha=.105;g.fill();
+      for(const side of [-1,1]){
+        const x=1.32*side, rail=[[x,start,.06],[x,end,.06]];
+        stroke(rail,8,6,.14);stroke(rail,12,1.2,.82);
+      }
+      for(let i=0;i<6;i++){
+        const u=(now*.38+i/6)%1, y=start+(end-start)*u;
+        const arrow=[[-.58,y,.08],[0,y+.56,.08],[.58,y,.08]];
+        const opacity=Math.min(1,6*u,4*(1-u));
+        stroke(arrow,8,6,.21*opacity);stroke(arrow,9,1.9,.96*opacity);
+      }
+      // A rotating laser sheet and a short fading trail from the roof scanner.
+      const range=14, ray=at(azimuth,range);
+      for(let i=1;i<=20;i++){
+        const q=sweep(now-i*.014),prev=sweep(now-(i-1)*.014);
+        path([sensor,at(q,range),at(prev,range)]);
+        g.fillStyle=colors[4];g.globalAlpha=.23*(1-i/21);g.fill();
+      }
+      path([sensor,ray,at(azimuth,range,2.5)]);
+      g.fillStyle=colors[3];g.globalAlpha=.18;g.fill();
+      stroke([sensor,ray],4,4,.19);stroke([sensor,ray],5,1.25,.92);
+      stroke([sensor,at(azimuth,range,2.5)],4,.87,.7);
+      const sector=Array.from({length:61},(_,i)=>at(i/30-1,range));
+      stroke(sector,4,.86,.59);
+      for(let i=-12;i<=12;i++){
+        const q=i/12;
+        stroke([at(q,range),at(q,range+(i%3?.24:.55))],4,1.06,.72);
+      }
+    }
+    const returns=[];
     for(const obj of layers){
+      // Relative motion is applied to the points, surfaces and tracking box together.
+      travel=(obj.velocity??-1.03)*(now-4.8);
+      returns.length=0;
       for(const [v,c,alpha] of obj.faces){
         path(v);
         g.globalAlpha=alpha;
@@ -219,25 +262,32 @@ window.createPerceptionScene = function (canvas) {
         g.fillStyle=colors[i];
         g.globalAlpha=.92;
         for(let l=0;l<data.length;l+=4){
-          const x=data[l],y=data[l+1],z=data[l+2],t=y*ca-x*sa, k=25*31/(31+t*cb-z*sb);
+          const x=data[l],y=data[l+1]+travel,z=data[l+2],t=y*ca-x*sa, k=25*31/(31+t*cb-z*sb);
           const u=(x*ca+y*sa)*k,v=(-t*sb-z*cb)*k;
           if(Math.abs(u)>330||Math.abs(v)>250||k<=0)continue;
-          const glow=Math.max(0,1-Math.abs(y-sweep)*.45);
-          const size=data[l+3]*(.53+.024*k)*(1+.47*glow);
+          const size=data[l+3]*(.53+.024*k);
+          if(scatter && scatter(u,v,16,size,l))continue;
           g.fillRect(u-size/2,v-size/2,size,size);
+          const sx=x-sensor[0],sy=y-sensor[1],depth=sx*dx+sy*dy;
+          if(depth>2&&depth<14.2&&Math.abs(sx*dy-sy*dx)<.08+.032*depth&&z<2.6)returns.push(u,v);
         }
       }
+      g.globalAlpha=.85;g.fillStyle=colors[5];
+      for(let i=0;i<returns.length;i+=2)g.fillRect(returns[i]-.79,returns[i+1]-.79,1.58,1.58);
       for(const [v,c,width,alpha] of obj.lines){
         path(v);
         g.globalAlpha=alpha;g.strokeStyle=colors[c];g.lineWidth=width;g.stroke();
       }
       if(obj===street){
+        travel=0;
+        guidance();
+        const wave=((now+1.45)%3.8)*4.5;
         const intensity = Math.min(1,wave/4,(17.1-wave)/7);
         const count=145;
         const arc=(r,backwards)=>{
           for(let i=0;i<=count;i++){
             const q=(backwards?-1:1)*2*PI*i/count;
-            const x=r*sin(q), y=r*cos(q)-4.3, t=y*ca-x*sa, k=25*31/(31+t*cb);
+            const x=r*sin(q)+sensor[0], y=r*cos(q)+sensor[1], t=y*ca-x*sa, k=25*31/(31+t*cb);
             g.lineTo((x*ca+y*sa)*k,-t*sb*k);
           }
         };
@@ -252,56 +302,13 @@ window.createPerceptionScene = function (canvas) {
           g.fill();
         }
       }
-    }
-    g.setTransform(1,0,0,1,0,0);
-    g.globalAlpha=1;g.globalCompositeOperation='destination-in';
-    g.drawImage(mask,0,0);
-    g.globalCompositeOperation='source-over';
-  }
-  function resize(){
-    const px=Math.min(2,Math.max(window.devicePixelRatio||1,canvas.clientWidth<450?1.6:1));
-    const pair=canvas.parentElement.dataset.mode==='both';
-    const w=Math.round(canvas.clientWidth*px),h=Math.round(canvas.clientHeight*px);
-    if(!w||!h||mask&&paired===pair&&canvas.width===w&&canvas.height===h)return;
-    paired=pair;
-    canvas.width=w;canvas.height=h;
-    mask=document.createElement('canvas');mask.width=w;mask.height=h;
-    const c=mask.getContext('2d');c.scale(w,h);
-    const fade=paired?c.createRadialGradient(.75,.505,.20,.75,.505,.468):c.createRadialGradient(.5,.5,.32,.5,.5,.499);
-    fade.addColorStop(0,'#000');fade.addColorStop(.51,'rgba(0,0,0,.64)');fade.addColorStop(1,'rgba(0,0,0,0)');
-    c.fillStyle=fade;c.fillRect(0,0,1,1);
-    if (paired) {
-      c.globalCompositeOperation="destination-in";
-      const cut=c.createLinearGradient(.474,.465,.661,.54);
-      cut.addColorStop(.37,"#0000");cut.addColorStop(.83,"#000");
-      c.fillStyle=cut;c.fillRect(0,0,1,1);
-      const edge=c.createLinearGradient(.91,0,1,0);
-      edge.addColorStop(0,"#000");edge.addColorStop(1,"#0000");
-      c.fillStyle=edge;c.fillRect(0,0,1,1);
-    }
-    draw();
-  }
-  function loop(time){
-    if(!running)return;
-    if(time-last>=1000/(paired?19:25)-1){
-      now+=Math.min(.08,(time-last)*.001);
-      last=time;draw();
-    }
-    frame=requestAnimationFrame(loop);
-  }
-  resize();
-  const ro=new ResizeObserver(resize);ro.observe(canvas);
-  return {
-    refresh: resize,
-    setRunning(value){
-      if (running===!!value)return;
-      running=!!value;
-      if(running){last=performance.now();frame=requestAnimationFrame(loop);}
-      else cancelAnimationFrame(frame);
-    },
-    setTheme(theme){
-      const next=theme==='light'?light:dark;
-      if(colors!==next){colors=next;draw();}
+      if(obj===vehicle){
+        const [x,y,z]=sensor, t=y*ca-x*sa, k=25*31/(31+t*cb-z*sb);
+        const u=(x*ca+y*sa)*k,v=(-t*sb-z*cb)*k;
+        const glow=g.createRadialGradient(u,v,0,u,v,15);
+        glow.addColorStop(0,colors[12]);glow.addColorStop(1,colors[12]+'00');
+        g.fillStyle=glow;g.globalAlpha=.66;g.fillRect(u-15,v-15,30,30);
+      }
     }
   };
 };

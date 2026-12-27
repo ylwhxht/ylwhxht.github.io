@@ -120,22 +120,18 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const motion = $('#motion');
-  let running = !reduced.matches;
-  try {
-    const pref = localStorage.getItem('xh-motion');
-    if (pref === 'off') running = false;
-  } catch (_) {}
+  let playing = null;
   const downloads = new Intl.NumberFormat("en-US");
   all('[data-downloads]').forEach(el => {
     if (/^\d+$/.test(el.textContent)) el.textContent = downloads.format(Number(el.textContent));
   });
-  const scene = $('.scene'), choices = all('[data-scene]');
-  const displays = [];
+  const scene = $('.scene');
+  const sequence = window.createSceneLoop?.($('.viewport'));
+  if (!sequence) scene.hidden = true;
   let visible = true;
   function syncMotion() {
-    for (const {canvas, render} of displays) {
-      render.setRunning(running && !canvas.hidden && visible && !document.hidden);
-    }
+    const running = playing ?? !reduced.matches;
+    sequence?.setRunning(running && visible && !document.hidden);
     motion.setAttribute('aria-pressed', String(running));
     label(motion, running ? text('暂停动画','Pause animation') : text('播放动画','Play animation'));
   }
@@ -143,13 +139,10 @@
     const dark = root.dataset.theme === 'dark';
     label($('#theme'), dark ? text('切换为浅色','Use light theme') : text('切换为深色','Use dark theme'));
     label($('#language'), text('Switch to English', '切换为中文'));
-    label($('[data-scene=both]'), text('同时显示两个场景','Show both scenes'));
-    label($('[data-scene=view]'), text('室内机器人导航','Indoor robot navigation'));
-    label($('[data-scene=street]'), text('道路车辆感知','Vehicle perception on the road'));
     label(query, text('搜索论文、作者或年份', 'Search titles, authors or years'));
     query.placeholder = query.title;
     $('meta[name="theme-color"]').content = dark ? '#07101b' : '#f4f8fa';
-    displays.forEach(({render}) => render.setTheme(root.dataset.theme));
+    sequence?.setTheme(root.dataset.theme);
     menuState(false);
     syncMotion();
     showPapers();
@@ -171,37 +164,17 @@
     settings();
   };
   motion.onclick = () => {
-    running = !running;
-    remember('motion', running ? 'on' : 'off');
+    playing = !(playing ?? !reduced.matches);
     syncMotion();
   };
   document.addEventListener('visibilitychange', syncMotion);
-  reduced.addEventListener('change', e => {
-    if (e.matches) running = false;
+  reduced.addEventListener('change', () => {
+    playing = null;
     syncMotion();
   });
-  function selectScene(mode) {
-    scene.dataset.mode = mode;
-    choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scene === mode)));
-    for (const {canvas, render} of displays) {
-      canvas.hidden = mode !== 'both' && mode !== canvas.id;
-      if (!canvas.hidden) render.refresh();
-    }
-    syncMotion();
-  }
-  if (window.ResizeObserver && window.createSpatialScene && window.createPerceptionScene) {
-    for (const [id, create] of [['view', window.createSpatialScene], ['street', window.createPerceptionScene]]) {
-      const canvas = document.getElementById(id);
-      displays.push({canvas, render: create(canvas)});
-    }
-    choices.forEach(button => button.onclick = () => selectScene(button.dataset.scene));
-    motion.hidden = false;
-  } else {
-    scene.hidden = true;
-  }
   if ('IntersectionObserver' in window) {
     const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncMotion(); });
-    watch.observe($('.scene'));
+    watch.observe(scene);
     const reveal = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
