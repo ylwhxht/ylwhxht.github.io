@@ -1,23 +1,22 @@
-# main links links
 main:
   - title: "个人简介"
+    en: "About"
     url: "/#about-me"
-
-  - title: "教育经历"
-    url: "/#-xl"
-
   - title: "科研成果"
+    en: "Research"
     url: "/#-lwzl"
-
+  - title: "教育经历"
+    en: "Education"
+    url: "/#-xl"
   - title: "竞赛奖项"
+    en: "Competitions"
     url: "/#-jsjx"
-
   - title: "荣誉称号"
+    en: "Honors"
     url: "/#-rych"
-
-
   - title: "其他经历"
+    en: "Experience"
     url: "/#-qtjl"
-
   - title: "娱乐活动"
+    en: "Gaming"
     url: "/#-yl"

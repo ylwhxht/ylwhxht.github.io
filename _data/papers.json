@@ -1,0 +1,516 @@
+[
+  {
+    "id": "beyond-spatial-benchmarks",
+    "short": "Spatial-Nav",
+    "title": "Beyond Spatial Benchmarks: From Spatial Reasoning to Navigation",
+    "venue": "arXiv",
+    "year": 2026,
+    "status": "preprint",
+    "first": true,
+    "authors": [
+      "Xun Huang",
+      "Shijia Zhao",
+      "Rongsheng Qu",
+      "Jiayuan Li",
+      "Xin Lu",
+      "Weixin Li",
+      "Chenglu Wen",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2609.29934"
+      },
+      {
+        "kind": "code",
+        "url": "https://github.com/ylwhxht/Spatial-Nav"
+      },
+      {
+        "kind": "dataset",
+        "url": "https://huggingface.co/datasets/hx24/spatial-nav-100k-dataset"
+      },
+      {
+        "kind": "models",
+        "url": "https://huggingface.co/hx24/spatial-nav-models"
+      },
+      {
+        "kind": "scholar",
+        "url": "https://scholar.google.es/citations?view_op=view_citation&hl=zh-CN&user=yiypcAgAAAAJ&citation_for_view=yiypcAgAAAAJ:4TOpqqG69KYC"
+      }
+    ],
+    "submitted": true,
+    "stars": 18,
+    "topic": "空间推理与具身导航",
+    "image": "/images/spatial-nav.png",
+    "blurb": "空间推理测试中的进步能否帮助智能体找到目标？我们用 Spatial-Nav-100K 训练模型，让它在探索、接近目标等不同阶段学习相应的空间关系，并将这些线索用于动作选择。",
+    "blurbEn": "Do stronger spatial reasoning skills lead to better navigation? We use Spatial-Nav-100K to teach the spatial skills needed at each stage of navigation, then train the agent to use those skills when choosing its next action.",
+    "area": "embodied"
+  },
+  {
+    "id": "msgnav",
+    "short": "MSGNav",
+    "title": "MSGNav: Unleashing the Power of Multi-modal 3D Scene Graph for Zero-Shot Embodied Navigation",
+    "venue": "CVPR",
+    "year": 2026,
+    "status": "published",
+    "first": true,
+    "authors": [
+      "Xun Huang",
+      "Shijia Zhao",
+      "Yunxiang Wang",
+      "Xin Lu",
+      "Wanfa Zhang",
+      "Rongsheng Qu",
+      "Weixin Li",
+      "Yunhong Wang",
+      "Chenglu Wen"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2511.10376"
+      },
+      {
+        "kind": "code",
+        "url": "https://github.com/ylwhxht/MSGNav"
+      }
+    ],
+    "image": "/images/msgnav.png",
+    "citations": 25,
+    "stars": 89,
+    "topic": "三维场景图与零样本导航",
+    "blurb": "MSGNav 用图像记录物体之间的空间关系。智能体在陌生环境中检索相关的场景子图，决定下一步去哪里探索，以及从哪个位置能看清目标。",
+    "blurbEn": "MSGNav stores visual evidence of object relations in a 3D scene graph. In an unfamiliar environment, the agent retrieves relevant subgraphs to decide where to explore and where to stop for a clear view of the target.",
+    "area": "embodied"
+  },
+  {
+    "id": "tpami-survey",
+    "short": "TPAMI Survey",
+    "title": "3D Object Detection for Autonomous Driving under Adverse Weather Conditions: A Review and Outlook",
+    "venue": "TPAMI",
+    "year": 2026,
+    "status": "accepted",
+    "first": true,
+    "authors": [
+      "Xun Huang"
+    ],
+    "links": [
+      {
+        "kind": "project",
+        "url": "https://ylwhxht.github.io/Awesome-3D_Object_Detection_in_Adverse_Weather/"
+      },
+      {
+        "kind": "library",
+        "url": "https://ylwhxht.github.io/Awesome-3D_Object_Detection_in_Adverse_Weather/#library"
+      },
+      {
+        "kind": "github",
+        "url": "https://github.com/ylwhxht/Awesome-3D_Object_Detection_in_Adverse_Weather"
+      }
+    ],
+    "stars": 74,
+    "topic": "恶劣天气下的三维目标检测综述",
+    "blurb": "这篇综述梳理雨、雪、雾等天气对传感器观测和三维目标检测的影响，配套项目持续整理相关论文、数据集与代码。",
+    "blurbEn": "We review how rain, snow and fog affect sensor observations and 3D object detection. The companion site tracks papers, datasets and code for perception in adverse weather.",
+    "area": "perception"
+  },
+  {
+    "id": "v2x-r",
+    "short": "V2X-R",
+    "title": "V2X-R: Cooperative LiDAR-4D Radar Fusion with Denoising Diffusion for 3D Object Detection",
+    "venue": "CVPR",
+    "year": 2025,
+    "status": "published",
+    "first": true,
+    "authors": [
+      "Xun Huang",
+      "Jinlong Wang",
+      "Qiming Xia",
+      "Siheng Chen",
+      "Bisheng Yang",
+      "Xin Li",
+      "Cheng Wang",
+      "Chenglu Wen"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2411.08402"
+      },
+      {
+        "kind": "code",
+        "url": "https://github.com/ylwhxht/V2X-R"
+      },
+      {
+        "kind": "dataset",
+        "url": "http://39.98.109.195:1000/"
+      }
+    ],
+    "image": "/images/v2xr_f.png",
+    "citations": 93,
+    "stars": 167,
+    "topic": "协同多模态三维感知",
+    "area": "perception"
+  },
+  {
+    "id": "l4dr",
+    "short": "L4DR",
+    "title": "L4DR: LiDAR-4DRadar Fusion for Weather-Robust 3D Object Detection",
+    "venue": "AAAI",
+    "year": 2025,
+    "status": "published",
+    "first": true,
+    "authors": [
+      "Xun Huang",
+      "Ziyu Xu",
+      "Hai Wu",
+      "Jinlong Wang",
+      "Qiming Xia",
+      "Yan Xia",
+      "Jonathan Li",
+      "Kyle Gao",
+      "Chenglu Wen",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2408.03677"
+      },
+      {
+        "kind": "code",
+        "url": "https://github.com/ylwhxht/L4DR"
+      }
+    ],
+    "image": "/images/l4dr.png",
+    "citations": 104,
+    "stars": 87,
+    "oral": true,
+    "topic": "鲁棒三维目标感知",
+    "area": "perception"
+  },
+  {
+    "id": "sunshine-to-rainstorm",
+    "short": "Sunshine to Rainstorm",
+    "title": "Sunshine to Rainstorm: Cross-Weather Knowledge Distillation for Robust 3D Object Detection",
+    "venue": "AAAI",
+    "year": 2024,
+    "status": "published",
+    "first": true,
+    "authors": [
+      "Xun Huang",
+      "Hai Wu",
+      "Xin Li",
+      "Xiaoliang Fan",
+      "Chenglu Wen",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2402.18493"
+      },
+      {
+        "kind": "code",
+        "url": "https://github.com/ylwhxht/SRKD-DRET"
+      }
+    ],
+    "image": "/images/srkd.png",
+    "citations": 51,
+    "stars": 48,
+    "topic": "跨天气鲁棒三维感知",
+    "area": "perception"
+  },
+  {
+    "id": "memory-guided-view-refinement",
+    "short": "DIVRR",
+    "title": "Memory-Efficient Active Perception for Embodied Question Answering in Dynamic Human-Populated Scenes",
+    "venue": "arXiv",
+    "year": 2026,
+    "status": "preprint",
+    "first": false,
+    "authors": [
+      "Xin Lu",
+      "Rui Li",
+      "Xun Huang",
+      "Weixin Li",
+      "Jiayuan Li",
+      "Chuanqing Zhuang",
+      "Zhengda Lu",
+      "Jun Xiao"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2603.09541"
+      }
+    ],
+    "topic": "主动感知与具身问答",
+    "previousTitle": "Memory-Guided View Refinement for Dynamic Human-in-the-loop EQA",
+    "area": "embodied"
+  },
+  {
+    "id": "c2e",
+    "short": "C2E",
+    "title": "C2E: Boosting Ego-Only 3D Object Detection via Multi-Teacher Contrastive Knowledge Distillation",
+    "venue": "ECCV",
+    "year": 2026,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Jinlong Wang",
+      "Xun Huang",
+      "Qiming Xia",
+      "Shijia Zhao",
+      "Chenglu Wen"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2607.01827"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "dota-plus-plus",
+    "short": "DOtA++",
+    "title": "DOtA++: Unsupervisely and Collaboratively Detect Objects From Multi-Agent Observations With Multi-Modal Prior Constraints",
+    "venue": "TPAMI",
+    "year": 2026,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Qiming Xia",
+      "Longhui Zheng",
+      "Shijia Zhao",
+      "Xun Huang",
+      "Hai Wu",
+      "Chenglu Wen",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://doi.org/10.1109/TPAMI.2026.3664863"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "fusionbev",
+    "short": "FusionBev",
+    "title": "FusionBev: LiDAR and 4D Radar Fusion for 3D Object Detection",
+    "venue": "Information Fusion",
+    "year": 2026,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Yuanfan Qi",
+      "Chun Liu",
+      "Hai Wu",
+      "Ruijie Chen",
+      "Chenglu Wen",
+      "Xun Huang",
+      "Shoujun Jia",
+      "Keke Zhang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://doi.org/10.1016/j.inffus.2026.104240"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "v2vloc",
+    "short": "V2VLoc",
+    "title": "V2VLoc: Robust GNSS-Free Collaborative Perception via LiDAR Localization",
+    "venue": "AAAI",
+    "year": 2026,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Wenkai Lin",
+      "Qiming Xia",
+      "Wen Li",
+      "Xun Huang",
+      "Chenglu Wen"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2511.14247"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "commonsense-clue",
+    "short": "Commonsense Clue",
+    "title": "Unsupervised 3D Object Detection by Commonsense Clue",
+    "venue": "TPAMI",
+    "year": 2025,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Hai Wu",
+      "Shijia Zhao",
+      "Xun Huang",
+      "Qiming Xia",
+      "Chenglu Wen",
+      "Li Jiang",
+      "Xin Li",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://doi.org/10.1109/TPAMI.2025.3598341"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "dota",
+    "short": "DOtA",
+    "title": "Learning to Detect Objects from Multi-Agent LiDAR Scans without Manual Labels",
+    "venue": "CVPR",
+    "year": 2025,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Qiming Xia",
+      "Wenkai Lin",
+      "Haoen Xiang",
+      "Xun Huang",
+      "Siheng Chen",
+      "Zhen Dong",
+      "Cheng Wang",
+      "Chenglu Wen"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2503.08421"
+      },
+      {
+        "kind": "code",
+        "url": "https://github.com/xmuqimingxia/DOtA"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "cmd",
+    "short": "CMD",
+    "title": "CMD: A Cross Mechanism Domain Adaptation Dataset for 3D Object Detection",
+    "venue": "ECCV",
+    "year": 2024,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Jinhao Deng",
+      "Wei Ye",
+      "Hai Wu",
+      "Xun Huang",
+      "Qiming Xia",
+      "Xin Li",
+      "Jin Fang",
+      "Wei Li",
+      "Chenglu Wen",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://doi.org/10.1007/978-3-031-72998-0_13"
+      },
+      {
+        "kind": "code",
+        "url": "https://github.com/im-djh/CMD"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "commonsense-prototype",
+    "short": "Commonsense Prototype",
+    "title": "Commonsense Prototype for Outdoor Unsupervised 3D Object Detection",
+    "venue": "CVPR",
+    "year": 2024,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Hai Wu",
+      "Shijia Zhao",
+      "Xun Huang",
+      "Chenglu Wen",
+      "Xin Li",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2404.16493"
+      },
+      {
+        "kind": "code",
+        "url": "https://github.com/hailanyi/CPD"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "hinted",
+    "short": "HINTED",
+    "title": "HINTED: Hard Instance Enhanced Detector with Mixed-Density Feature Fusion for Sparsely-Supervised 3D Object Detection",
+    "venue": "CVPR",
+    "year": 2024,
+    "status": "published",
+    "first": false,
+    "authors": [
+      "Qiming Xia",
+      "Wei Ye",
+      "Hai Wu",
+      "Shijia Zhao",
+      "Leyuan Xing",
+      "Xun Huang",
+      "Jinhao Deng",
+      "Xin Li",
+      "Chenglu Wen",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://doi.org/10.1109/CVPR52733.2024.01451"
+      }
+    ],
+    "area": "perception"
+  },
+  {
+    "id": "aw-moe",
+    "short": "AW-MoE",
+    "title": "AW-MoE: All-Weather Mixture of Experts for Robust Multi-Modal 3D Object Detection",
+    "venue": "arXiv",
+    "year": 2026,
+    "status": "preprint",
+    "first": false,
+    "authors": [
+      "Hongwei Lin",
+      "Xun Huang",
+      "Chenglu Wen",
+      "Cheng Wang"
+    ],
+    "links": [
+      {
+        "kind": "paper",
+        "url": "https://arxiv.org/abs/2603.16261"
+      }
+    ],
+    "area": "perception"
+  }
+]

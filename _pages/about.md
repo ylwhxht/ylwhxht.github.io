@@ -1,264 +1,222 @@
 ---
 permalink: /
-title: ""
-excerpt: ""
-author_profile: true
-redirect_from: 
+layout: profile
+updated: "2026-12-28"
+excerpt: "黄勋，厦门大学博士研究生，研究空间推理与感知、具身导航和三维视觉。Xun Huang studies spatial reasoning and perception, embodied navigation and 3D vision at Xiamen University."
+redirect_from:
   - /about/
   - /about.html
 ---
-
-{% if site.google_scholar_stats_use_cdn %}
-{% assign gsDataBaseUrl = "https://cdn.jsdelivr.net/gh/" | append: site.repository | append: "@" %}
-{% else %}
-{% assign gsDataBaseUrl = "https://raw.githubusercontent.com/" | append: site.repository | append: "/" %}
-{% endif %}
-{% assign url = gsDataBaseUrl | append: "google-scholar-stats/gs_data_shieldsio.json" %}
-
-<div class="hx-hero">
-  <span class='anchor' id='about-me'></span>
-  <div class="hx-hero-top">
-    <div>
-      <div class="hx-hero-kicker">3D Vision · Embodied AI · Cooperative Perception</div>
-      <h1><span>个人简介</span><small>Introduction</small></h1>
-    </div>
-    <div class="hx-hero-tag">PhD @ Xiamen University</div>
-  </div>
-
-  <div class="hx-hero-body">
-    <div class="hx-hero-copy">
-      <p>你好呀😊。我是黄勋，目前博士就读于<a href="https://www.xmu.edu.cn/">厦门大学</a>，于<a href="http://bjzgca.bjedu.cn:81">北京中关村学院</a>联合培养，我的导师是<a href="https://informatics.xmu.edu.cn/info/1385/26639.htm">温程璐教授</a>与<a href="https://chwang.xmu.edu.cn/">王程教授</a>。</p>
-      <ul class="hx-focus-list">
-        <li>具身智能与零样本导航</li>
-        <li>协同/多模态三维感知</li>
-        <li>鲁棒三维目标感知</li>
-      </ul>
-      <p>Hi 😊. I am Xun Huang, currently pursuing a PhD at <a href="https://www.xmu.edu.cn/">Xiamen University</a>, jointly trained at <a href="http://bjzgca.bjedu.cn:81">Zhongguancun Academy</a>. My supervisor is prof. <a href="https://informatics.xmu.edu.cn/info/1385/26639.htm">Chenglu Wen</a> and prof. <a href="https://chwang.xmu.edu.cn/">Cheng Wang</a>.</p>
-      <ul class="hx-focus-list">
-        <li>Embodied AI and zero-shot navigation</li>
-        <li>Cooperative and multi-modal 3D perception</li>
-        <li>Robust 3D object perception</li>
-      </ul>
-    </div>
-
-    <div class="hx-hero-panel">
-      <div class="hx-metric-grid">
-        <div><span>13</span><small>Formal Publications</small></div>
-        <div><span>439</span><small>Total Citations</small></div>
-        <div><span data-github-star-total data-github-user-stars="ylwhxht">490</span><small>Total GitHub Stars</small></div>
-        <div><span>4</span><small>First-author Top-tier Papers</small></div>
+{% assign papers = site.data.papers %}
+{% assign published = 0 %}{% assign accepted = 0 %}{% assign first_count = 0 %}{% assign first_pre = 0 %}{% assign submitted = 0 %}
+{% for p in papers %}
+  {% if p.status == 'published' %}{% assign published = published | plus: 1 %}{% endif %}
+  {% if p.status == 'accepted' %}{% assign accepted = accepted | plus: 1 %}{% endif %}
+  {% if p.first %}
+    {% if p.submitted %}{% assign submitted = submitted | plus: 1 %}{% endif %}
+    {% if p.status == 'preprint' %}{% assign first_pre = first_pre | plus: 1 %}
+    {% else %}{% assign first_count = first_count | plus: 1 %}{% endif %}
+  {% endif %}
+{% endfor %}
+{% assign formal = published | plus: accepted %}
+{% assign preprints = papers.size | minus: formal %}
+{% assign total_first = first_count | plus: first_pre %}
+{% assign embodied = papers | where: "area", "embodied" | size %}
+{% assign tpami = papers | where: "venue", "TPAMI" | size %}
+<div id="home">
+<section id="about-me" class="intro" aria-labelledby="person">
+  <div class="wrap hero">
+    <div class="bio" itemscope itemtype="https://schema.org/Person">
+      <div class="identity">
+        <div class="portrait"><img src="/{{ site.author.avatar }}" alt="黄勋 Xun Huang" itemprop="image" fetchpriority="high" width="98" height="98"></div>
+        <div>
+          <h1 id="person"><span lang="zh-CN">{{ site.author.name }}</span> <span itemprop="name">Xun Huang</span></h1>
+          <div class="affiliation"><i></i><span class="zh">厦门大学 · 博士研究生</span><span class="en" lang="en">PhD Student · Xiamen University</span></div>
+        </div>
       </div>
-      <div class="hx-first-author-strip">
-        <strong>First-author highlights</strong>
-        <span data-github-stars="ylwhxht/MSGNav" data-star-label="MSGNav: 25 citations · {stars} stars">MSGNav: 25 citations · 80 stars</span>
-        <span data-github-stars="ylwhxht/V2X-R" data-star-label="V2X-R: 93 citations · {stars} stars">V2X-R: 93 citations · 165 stars</span>
-        <span data-github-stars="ylwhxht/L4DR" data-star-label="L4DR: 104 citations · {stars} stars">L4DR: 104 citations · 83 stars</span>
-        <span data-github-stars="ylwhxht/SRKD-DRET" data-star-label="Sunshine to Rainstorm: 51 citations · {stars} stars">Sunshine to Rainstorm: 51 citations · 48 stars</span>
+      <p class="zh">我在<a href="https://www.xmu.edu.cn/">厦门大学</a>攻读博士学位，由<a href="http://bjzgca.bjedu.cn:81">北京中关村学院</a>联合培养，师从<a href="https://informatics.xmu.edu.cn/info/1385/26639.htm">温程璐</a>教授和<a href="https://chwang.xmu.edu.cn/">王程</a>教授。我研究<strong>空间推理与感知</strong>，关注智能体如何从不同视角理解物体间的空间关系，并在陌生环境中寻找目标。我也研究多模态协同感知与鲁棒三维目标检测。</p>
+      <p class="en" lang="en">I’m a PhD student at <a href="https://www.xmu.edu.cn/">Xiamen University</a> in a joint program with <a href="http://bjzgca.bjedu.cn:81">Zhongguancun Academy</a>, advised by Professors <a href="https://informatics.xmu.edu.cn/info/1385/26639.htm">Chenglu Wen</a> and <a href="https://chwang.xmu.edu.cn/">Cheng Wang</a>. I study <strong>spatial reasoning and perception</strong>. My work explores how agents use multiple views to find objects and navigate unfamiliar environments. I also work on cooperative perception and robust 3D object detection.</p>
+      <div class="topics"><a href="#beyond-spatial-benchmarks" data-pick="spatial">Spatial Reasoning</a><a href="#msgnav" data-pick="navigation">Embodied AI</a><a href="#v2x-r" data-pick="perception">3D Perception</a></div>
+      <div class="social">
+        <a class="primary" href="mailto:{{ site.author.email }}" itemprop="email"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg> <span class="zh">联系我</span><span class="en" lang="en">Email</span></a>
+        <a href="{{ site.author.googlescholar }}" itemprop="sameAs"><svg class="ico" aria-hidden="true"><use href="#i-scholar"/></svg> Scholar</a>
+        <a href="https://github.com/{{ site.author.github }}" itemprop="sameAs"><i class="github" aria-hidden="true"></i> GitHub</a>
+        <details id="networks"><summary aria-label="更多链接 / More profiles"><svg class="ico" aria-hidden="true"><use href="#i-dot"/></svg></summary>
+          <div><a href="{{ site.author.dblp }}">DBLP <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="{{ site.author.orcid }}">ORCID <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="{{ site.author.uri }}">CSDN <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></div>
+        </details>
       </div>
     </div>
+    <figure class="scene">
+      <div class="scene-grid"></div>
+      <canvas id="view" class="viewport" aria-hidden="true"></canvas>
+      <canvas id="street" class="viewport" aria-hidden="true" hidden></canvas>
+      <figcaption class="js-only">
+        <span class="sr"><span class="zh">研究场景示意</span><span class="en" lang="en">Research illustrations</span></span>
+        <button type="button" data-scene="view" aria-controls="view" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg><span class="zh">具身导航</span><span class="en" lang="en">Navigation</span></button>
+        <button type="button" data-scene="street" aria-controls="street" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg><span class="zh">三维感知</span><span class="en" lang="en">3D perception</span></button>
+      </figcaption>
+      <button id="motion" class="js-only" type="button" aria-label="暂停动画" hidden><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
+    </figure>
   </div>
-</div>
-
-<span class='anchor' id='-xl'></span>
-
-# 🎓 教育经历/Education
-
-- *2024.09 - 至今*$~~~~$ , <a href="https://www.xmu.edu.cn/"><img class="edu-logo" src="/images/xmu_transparent.png" alt="Xiamen University logo"></a> [厦门大学](https://www.xmu.edu.cn/) 人工智能研究院， 福建厦门， 博士（硕博连读）
-- *2024.09 - 至今*$~~~~$ , <a href="http://bjzgca.bjedu.cn:81"><img class="edu-logo edu-logo--wide" src="/images/bza_logo_white.png" alt="Zhongguancun Academy logo"></a> [北京中关村学院](http://bjzgca.bjedu.cn:81)， 北京， 博士联合培养
-- *2022.09 - 2024.06*, <a href="https://www.xmu.edu.cn/"><img class="edu-logo" src="/images/xmu_transparent.png" alt="Xiamen University logo"></a> [厦门大学](https://www.xmu.edu.cn/) 信息学院 $~~~~~~~~~$，  福建厦门， 硕士（推免）
-- *2018.09 - 2022.06*, <a href="https://www.jmu.edu.cn/"><img class="svg" src="/images/jmu.png" width="23pt"></a> [集美大学](https://www.jmu.edu.cn/) 计算机工程学院，  福建厦门，  本科（GPA/综合排名均为1/116）
-
-<span class='anchor' id='-lwzl'></span>
-
-# 📝 科研成果/Research Achievements
-
-<div class="hx-paper-list" id="tpami-survey" style="scroll-margin-top: 9.5rem; margin-bottom: 1.2rem;">
-  <div>
-    <strong>IEEE TPAMI 2026 · 已录用 / Accepted</strong>
-    <span>3D Object Detection for Autonomous Driving under Adverse Weather Conditions: A Review and Outlook</span>
-    <small>全文即将公开 · Full paper coming soon</small>
-    <div class="paper-actions">
-      <a href="https://ylwhxht.github.io/Awesome-3D_Object_Detection_in_Adverse_Weather/">项目主页 / Project</a>
-      <a href="https://ylwhxht.github.io/Awesome-3D_Object_Detection_in_Adverse_Weather/#library">文献库 / Library</a>
-      <a href="https://github.com/ylwhxht/Awesome-3D_Object_Detection_in_Adverse_Weather">GitHub</a>
+</section>
+<div class="wrap">
+  <div class="stats">
+    <div><strong data-num>{{ papers.size }}</strong><span><span class="zh">论文总数</span><span class="en" lang="en">All papers</span></span></div>
+    <div><strong data-num>{{ formal }}</strong><span><span class="zh">已发表或录用</span><span class="en" lang="en">Published or accepted</span></span></div>
+    <div><strong data-num>{{ tpami }}</strong><span><span class="zh">TPAMI 论文</span><span class="en" lang="en">TPAMI papers</span></span></div>
+    <div><strong data-num>{{ first_count }}</strong><span><span class="zh">一作（发表或录用）</span><span class="en" lang="en">First author (incl. accepted)</span></span></div>
+    <div><strong data-num>439</strong><span><span class="zh">学术引用</span><span class="en" lang="en">Citations</span></span></div>
+    <div><strong data-num>516</strong><span><span class="zh">GitHub Stars</span><span class="en" lang="en">GitHub stars</span></span></div>
+  </div>
+  <section class="highlights" id="highlights">
+    <div class="title-line"><h2><span class="zh">一作代表作</span><span class="en" lang="en">First-author highlights</span><small aria-hidden="true">First-author highlights</small></h2><a class="textlink" href="#-lwzl"><span class="zh">全部论文</span><span class="en" lang="en">All papers</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    <div class="picks">
+      {% for p in papers %}{% if p.first %}
+      <a class="pick" href="#{{ p.id }}" data-pick="{{ p.id }}">
+        <span class="venue">{% if p.venue == 'TPAMI' %}IEEE {% endif %}{{ p.venue }} {{ p.year }}{% if p.oral %} · Oral{% endif %}</span>
+        <svg class="emblem" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          {% case p.id %}{% when 'beyond-spatial-benchmarks' %}<path d="M18 49h15q12 0 12-8t-12-8h-9q-9 0-9-8t9-8h11M59 17q0 8-10 17Q39 25 39 17a10 10 0 1 1 20 0Z"/><circle cx="49" cy="17" r="3.6"/><circle cx="12" cy="49" r="6"/>
+          {% when 'tpami-survey' %}<path d="M18 36C2 34 4 16 18 16 23 1 45 4 47 20 62 20 62 36 49 36H18ZM18 42l-5 9m18-9-7 13m20-13-5 9m16-9-7 13"/>
+          {% when 'msgnav' %}<path d="M9 46 24 15 50 9 54 38 34 53 9 46Zm15-31 30 23M9 46l45-8M24 15l10 38"/><circle cx="9" cy="46" r="4"/><circle cx="24" cy="15" r="4"/><circle cx="50" cy="9" r="4"/><circle cx="54" cy="38" r="4"/><circle cx="34" cy="53" r="4"/>
+          {% when 'v2x-r' %}<path d="m7 40 12-7 12 7v13l-12 7-12-7zM7 40l12 7 12-7M19 47v13M35 14l11-7 12 7v13l-12 7-11-7zm0 0 11 7 12-7M46 21v13M13 27q0-17 16-17m22 30q0 14-14 14" />
+          {% when 'l4dr' %}<ellipse cx="32" cy="34" rx="28" ry="20"/><ellipse cx="32" cy="34" rx="19" ry="13"/><ellipse cx="32" cy="34" rx="9" ry="6"/><path d="M32 34 54 8M32 12v7M32 49v8M1 34h9m44 0h9"/><circle cx="54" cy="8" r="2"/>
+          {% when 'sunshine-to-rainstorm' %}<circle cx="23" cy="24" r="12"/><path d="M23 3v4m0 34v4M2 24h4m34 0h4M8 9l3 3m24 24 3 3M8 39l3-3m24-24 3-3M19 56 56 19m-2 13-9 16m13-6-6 12M38 50l-4 8"/>{% endcase %}
+        </svg>
+        <strong>{{ p.short }}</strong>
+        <span class="micro">{% if p.submitted %}<b><span class="zh">在投</span><span class="en" lang="en">Submitted</span></b>{% elsif p.status == 'accepted' %}<b><span class="zh">已录用</span><span class="en" lang="en">Accepted</span></b>{% else %}{{ p.citations }} <span class="zh">引用</span><span class="en" lang="en">cites</span>{% endif %} <i></i> <svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> {{ p.stars }}</span>
+      </a>
+      {% endif %}{% endfor %}
     </div>
+  </section>
+  <section class="research block" id="-lwzl">
+    <h2><span class="zh">科研成果</span><span class="en" lang="en">Publications</span><small aria-hidden="true">Publications</small></h2>
+    <div class="summary">
+      <p class="zh">共 {{ papers.size }} 篇论文，已发表 {{ published }} 篇、已录用 {{ accepted }} 篇、预印本 {{ preprints }} 篇。已发表或录用的 {{ formal }} 篇中有 {{ tpami }} 篇 IEEE TPAMI 论文。一作论文共 {{ total_first }} 篇，其中 {{ first_count }} 篇已发表或录用，{{ submitted }} 篇在投。</p>
+      <p class="en" lang="en">My {{ papers.size }} papers include {{ published }} published articles, {{ accepted }} accepted manuscript and {{ preprints }} preprints. The {{ formal }} published or accepted papers include {{ tpami }} in IEEE TPAMI. I am first author on {{ total_first }} papers, of which {{ first_count }} are published or accepted and {{ submitted }} has been submitted.</p>
+      <div class="venues">
+        {% assign venues = "CVPR,AAAI,TPAMI,ECCV,Information Fusion" | split: "," %}
+        {% for venue in venues %}<span>{{ venue }} <b>{{ papers | where: 'venue', venue | size }}</b></span>{% endfor %}
+      </div>
+      <small>Google Scholar · 2026.10 · 439 <span class="zh">次引用</span><span class="en" lang="en">citations</span> · h-index 8 · i10-index 8 <em></em> GitHub Stars · 2026.12</small>
+    </div>
+    <div class="tools js-only">
+      <div class="filters">
+        <button type="button" data-filter="all" aria-pressed="true"><span class="zh">全部</span><span class="en" lang="en">All</span> <b>{{ papers.size }}</b></button>
+        <button type="button" data-filter="first" aria-pressed="false"><span class="zh">一作</span><span class="en" lang="en">First author</span> <b>{{ total_first }}</b></button>
+        <button type="button" data-filter="embodied" aria-pressed="false"><span class="zh">具身智能</span><span class="en" lang="en">Embodied AI</span> <b>{{ embodied }}</b></button>
+        <button type="button" data-filter="tpami" aria-pressed="false"><span class="zh">TPAMI</span><span class="en" lang="en">TPAMI</span> <b>{{ tpami }}</b></button>
+        <button type="button" data-filter="preprint" aria-pressed="false"><span class="zh">预印本</span><span class="en" lang="en">Preprints</span> <b>{{ preprints }}</b></button>
+      </div>
+      <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="query" placeholder="搜索论文、作者或年份" aria-label="搜索论文、作者或年份"></label>
+    </div>
+    <div aria-live="polite" class="sr" id="results"></div>
+    <div class="papers">
+    {% for p in papers %}
+      <article id="{{ p.id }}" class="paper{% if p.image or p.id == 'tpami-survey' %} featured{% endif %}" data-short="{{ p.short | escape }}" data-status="{{ p.status }}" data-area="{{ p.area }}"{% if p.previousTitle %} data-alias="{{ p.previousTitle | escape }}"{% endif %} data-venue="{{ p.venue }}" data-first="{{ p.first }}" data-year="{{ p.year }}">
+        {% if p.id == 'tpami-survey' %}
+        <figure class="photo">
+          <img src="/images/boreas-rain.jpg" width="640" height="360" loading="lazy" alt="Rainy street scene from the Boreas dataset">
+          <figcaption><a href="https://github.com/ylwhxht/Awesome-3D_Object_Detection_in_Adverse_Weather/blob/main/images/CAMERA-SOURCES.md">Boreas · CC BY 4.0 <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></figcaption>
+        </figure>
+        {% elsif p.image %}
+        <a class="graphic" href="{{ p.image }}" target="_blank" rel="noopener" title="{{ p.short }} · Figure"><img src="{{ p.image }}" loading="lazy" alt="{{ p.short }} · Figure"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></a>
+        {% endif %}
+        <div class="paper-body">
+          <div class="meta">
+            <span class="pub">{% if p.venue == 'TPAMI' %}IEEE {% endif %}{{ p.venue }} {{ p.year }}{% if p.oral %} · Oral{% endif %}</span>
+            {% if p.status == 'accepted' %}<b><span class="zh">已录用</span><span class="en" lang="en">Accepted</span></b>{% endif %}
+            {% if p.submitted %}<b><span class="zh">在投</span><span class="en" lang="en">Submitted</span></b>{% endif %}
+            {% if p.status == 'preprint' %}<small><span class="zh">预印本</span><span class="en" lang="en">Preprint</span></small>{% endif %}
+            {% if p.first %}<small><span class="zh">第一作者</span><span class="en" lang="en">First author</span></small>{% endif %}
+            {% if p.topic %}<small class="zh">{{ p.topic }}</small>{% endif %}
+            {% if p.citations %}<small>{{ p.citations }} <span class="zh">引用</span><span class="en" lang="en">citations</span></small>{% endif %}
+            {% if p.stars %}<small><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> {{ p.stars }}</small>{% endif %}
+          </div>
+          <h3 lang="en">{{ p.title | escape }}</h3>
+          <p class="byline">{% if p.id == 'tpami-survey' %}<strong>Xun Huang</strong> <span class="zh">等</span><span class="en" lang="en">et al.</span> <span>·</span> <span class="zh">全文即将公开</span><span class="en" lang="en">Full paper coming soon</span>{% else %}{% for a in p.authors %}{% if a == 'Xun Huang' %}<strong>{{ a }}</strong>{% else %}{{ a }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}</p>
+          {% if p.blurb %}<p class="blurb zh">{{ p.blurb }}</p><p class="blurb en" lang="en">{{ p.blurbEn }}</p>{% endif %}
+          <div class="actions">
+            {% for link in p.links %}
+            <a href="{{ link.url | escape }}" data-kind="{{ link.kind }}" target="_blank" rel="noopener">
+              {% case link.kind %}{% when 'project' %}<span class="zh">项目主页</span><span class="en" lang="en">Project</span>{% when 'library' %}<span class="zh">文献库</span><span class="en" lang="en">Paper library</span>{% when 'paper' %}<span class="zh">论文</span><span class="en" lang="en">Paper</span>{% when 'code' %}<span class="zh">代码</span><span class="en" lang="en">Code</span>{% when 'dataset' %}<span class="zh">数据集</span><span class="en" lang="en">Dataset</span>{% when 'models' %}<span class="zh">模型</span><span class="en" lang="en">Models</span>{% when 'scholar' %}Scholar{% else %}GitHub{% endcase %} <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+    <div id="empty" hidden><span class="zh">未找到匹配的论文。</span><span class="en" lang="en">No matching papers.</span> <button type="button"><span class="zh">清除筛选</span><span class="en" lang="en">Clear filters</span></button></div>
+  </section>
+  <section id="-xl" class="block">
+    <h2><span class="zh">教育经历</span><span class="en" lang="en">Education</span><small aria-hidden="true">Education</small></h2>
+    <ol class="education">
+      <li>
+        <span class="time">2024.09 — <span class="zh">至今</span><span class="en" lang="en">Present</span></span>
+        <img loading="lazy" width="48" height="48" src="/images/xmu_transparent.png" alt="">
+        <div><h3><a href="https://www.xmu.edu.cn/"><span class="zh">厦门大学</span><span class="en" lang="en">Xiamen University</span><svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></h3><p><span class="zh">人工智能研究院 · 博士（硕博连读）</span><span class="en" lang="en">Institute of Artificial Intelligence · PhD program</span></p></div>
+        <small><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span class="zh">福建，厦门</span><span class="en" lang="en">Xiamen, Fujian</span></small>
+      </li>
+      <li>
+        <span class="time">2024.09 — <span class="zh">至今</span><span class="en" lang="en">Present</span></span>
+        <img loading="lazy" width="48" height="48" src="/images/bza_logo_white.png" alt="">
+        <div><h3><a href="http://bjzgca.bjedu.cn:81"><span class="zh">北京中关村学院</span><span class="en" lang="en">Zhongguancun Academy</span><svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></h3><p><span class="zh">博士联合培养</span><span class="en" lang="en">Joint doctoral program</span></p></div>
+        <small><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span class="zh">北京</span><span class="en" lang="en">Beijing</span></small>
+      </li>
+      <li>
+        <span class="time">2022.09 — 2024.06</span>
+        <img loading="lazy" width="48" height="48" src="/images/xmu_transparent.png" alt="">
+        <div><h3><a href="https://www.xmu.edu.cn/"><span class="zh">厦门大学</span><span class="en" lang="en">Xiamen University</span><svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></h3><p><span class="zh">信息学院 · 硕士阶段（推免）</span><span class="en" lang="en">School of Informatics · Graduate studies</span></p></div>
+        <small><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span class="zh">福建，厦门</span><span class="en" lang="en">Xiamen, Fujian</span></small>
+      </li>
+      <li>
+        <span class="time">2018.09 — 2022.06</span>
+        <img loading="lazy" width="48" height="48" src="/images/jmu.png" alt="">
+        <div><h3><a href="https://www.jmu.edu.cn/"><span class="zh">集美大学</span><span class="en" lang="en">Jimei University</span><svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></h3><p><span class="zh">信息工程学院 · 本科，GPA 与综合排名均为 1/116</span><span class="en" lang="en">School of Information Engineering · Bachelor’s degree, ranked 1/116 by GPA and overall</span></p></div>
+        <small><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span class="zh">福建，厦门</span><span class="en" lang="en">Xiamen, Fujian</span></small>
+      </li>
+    </ol>
+  </section>
+  <div class="distinctions">
+    <section id="-jsjx" class="block">
+      <h2><span class="zh">竞赛奖项</span><span class="en" lang="en">Competitions</span><small aria-hidden="true">Competitions</small></h2>
+      <ul class="awards">
+        <li><time>2021.05</time><div><span class="zh">ACM-ICPC 国际大学生程序设计竞赛</span><span class="en" lang="en">ACM-ICPC</span><small><span class="zh">西安邀请赛铜奖、银川站铜奖</span><span class="en" lang="en">Bronze medals · Xi’an Invitational and Yinchuan</span></small></div></li>
+        <li><time>2021.05</time><div><span class="zh">中国高校计算机大赛 · 团体程序设计天梯赛</span><span class="en" lang="en">China Collegiate Computing Contest · Team Programming Ladder Tournament</span><small><span class="zh">团队全国金奖、福建省特等奖</span><span class="en" lang="en">National gold and Fujian special prize · Team</span></small></div></li>
+        <li><time>2020.11</time><div><span class="zh">CCPC 中国大学生程序设计竞赛</span><span class="en" lang="en">China Collegiate Programming Contest</span><small><span class="zh">威海站铜奖</span><span class="en" lang="en">Bronze medal · Weihai</span></small></div></li>
+        <li><time>2020.10</time><div><span class="zh">蓝桥杯大赛 · 软件类 C/C++ 程序设计</span><span class="en" lang="en">Lanqiao Cup · C/C++ programming</span><small><span class="zh">福建省一等奖、全国一等奖</span><span class="en" lang="en">First prize · Fujian and national finals</span></small></div></li>
+        <li><time>2019.10</time><div><span class="zh">CCPC 中国大学生程序设计竞赛</span><span class="en" lang="en">China Collegiate Programming Contest</span><small><span class="zh">哈尔滨站铜奖</span><span class="en" lang="en">Bronze medal · Harbin</span></small></div></li>
+      </ul>
+    </section>
+    <section id="-rych" class="block">
+      <h2><span class="zh">荣誉称号</span><span class="en" lang="en">Honors</span><small aria-hidden="true">Honors</small></h2>
+      <ul class="honors">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg><span class="zh">本科生国家奖学金</span><span class="en" lang="en">National Scholarship for Undergraduates</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg><span class="zh">专业一等奖学金（8 次）</span><span class="en" lang="en">First-class academic scholarship (8 times)</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg><span class="zh">厦门市陈嘉庚奖学金</span><span class="en" lang="en">Xiamen Tan Kah Kee Scholarship</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg><span class="zh">校级三好学生</span><span class="en" lang="en">University Merit Student</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg><span class="zh">优秀共青团员</span><span class="en" lang="en">Outstanding Youth League Member</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg><span class="zh">优秀学生干部</span><span class="en" lang="en">Outstanding Student Leader</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg><span class="zh">优秀毕业生</span><span class="en" lang="en">Outstanding Graduate</span></li>
+      </ul>
+    </section>
   </div>
+  <section id="-qtjl" class="block">
+    <h2><span class="zh">其他经历</span><span class="en" lang="en">Experience</span><small aria-hidden="true">Experience</small></h2>
+    <div class="experience">
+      <div><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><h3><span class="zh">PAT 顶级考试</span><span class="en" lang="en">PAT Top Level</span></h3><p><span class="zh">PAT 顶级考试满分 100 分。当年成绩可按 1.5 倍换算为浙江大学计算机学院复试上机满分。</span><span class="en" lang="en">I scored 100/100 on the PAT Top Level exam, equivalent that year to full marks on Zhejiang University’s computer science admissions programming exam.</span></p></div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><h3><span class="zh">学术审稿</span><span class="en" lang="en">Peer review</span></h3><p><span class="zh">担任 IEEE TPAMI、T-ITS、GRSL 和 PRCV 审稿人，并协助评审 CVPR、ECCV 和 NeurIPS 论文。</span><span class="en" lang="en">I review for IEEE TPAMI, T-ITS, GRSL and PRCV, and have assisted with reviews for CVPR, ECCV and NeurIPS.</span></p></div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><h3><a href="{{ site.author.uri }}"><span class="zh">技术写作</span><span class="en" lang="en">Technical writing</span> <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></a></h3><p><span class="zh">在 CSDN 发表 112 篇原创文章，累计阅读量超过 12 万，获得上千次点赞与收藏。</span><span class="en" lang="en">My 112 original CSDN articles have received over 120,000 views and more than 1,000 likes and bookmarks.</span></p></div>
+    </div>
+  </section>
+  <section id="-yl" class="block games">
+    <h2><span class="zh">娱乐活动</span><span class="en" lang="en">Gaming</span><small aria-hidden="true">Gaming</small></h2>
+    <div class="gallery">
+      <a class="graphic" href="/images/gaoxiao.jpg" target="_blank" rel="noopener"><img src="/images/gaoxiao.jpg" loading="lazy" alt=""><span><strong><span class="zh">金铲铲之战</span><span class="en" lang="en">Golden Spatula</span></strong><span class="zh">高校赛八强</span><span class="en" lang="en">Top eight in the collegiate tournament</span></span><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></a>
+      <a class="graphic" href="/images/lol.jpg" target="_blank" rel="noopener"><img src="/images/lol.jpg" loading="lazy" alt=""><span><strong><span class="zh">英雄联盟</span><span class="en" lang="en">League of Legends</span></strong><span class="zh">艾欧尼亚单双排 · 超凡大师</span><span class="en" lang="en">Master · Ionia solo/duo queue</span></span><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></a>
+      <a class="graphic" href="/images/chanchan.jpg" target="_blank" rel="noopener"><img src="/images/chanchan.jpg" loading="lazy" alt=""><span><strong><span class="zh">金铲铲之战</span><span class="en" lang="en">Golden Spatula</span></strong><span class="zh">最强王者 · 千分，全服前 400 名</span><span class="en" lang="en">Challenger · 1,000 points, top 400 on the server</span></span><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></a>
+    </div>
+  </section>
 </div>
-
-截至 2026.10，Google Scholar 收录 16 项科研成果，其中 13 篇正式发表、3 篇预印本，累计引用 439 次（h-index 8，i10-index 8）。正式成果包括 5 篇`CVPR`、3 篇`AAAI`、2 篇`ECCV`、2 篇`TPAMI`和 1 篇`Information Fusion`论文。以`第一作者`发表`AAAI2024`、`AAAI2025-Oral`、`CVPR2025`和`CVPR2026`。
-
-As of 2026.10, Google Scholar lists 16 research works, including 13 formal publications and 3 preprints, with 439 citations (h-index 8, i10-index 8). The formal publications include 5 `CVPR`, 3 `AAAI`, 2 `ECCV`, 2 `TPAMI`, and 1 `Information Fusion` papers. I am the first author of `AAAI2024`, `AAAI2025-Oral`, `CVPR2025`, and `CVPR2026`.
-
-- **arXiv 2026** : Beyond Spatial Benchmarks: From Spatial Reasoning to Navigation.
-
-$~~~~~~$ `Xun Huang`, Shijia Zhao, Rongsheng Qu, Jiayuan Li, Xin Lu, Weixin Li, Chenglu Wen, Cheng Wang. [[paper]](https://arxiv.org/abs/2609.29934) [[code]](https://github.com/ylwhxht/Spatial-Nav)
-
-- **arXiv 2026** : AW-MoE: All-Weather Mixture of Experts for Robust Multi-Modal 3D Object Detection.
-
-$~~~~~~$ Hai Lin, `Xun Huang`, Chenglu Wen, Cheng Wang. [[paper]](https://arxiv.org/abs/2603.16261)
-
-- **arXiv 2026** : Memory-Guided View Refinement for Dynamic Human-in-the-loop EQA.
-
-$~~~~~~$ Xin Lu, Rui Li, `Xun Huang`, Weixin Li, Chao Zhuang, Jiayuan Li, Zhen Lu, Jing Xiao, Yunhong Wang. [[paper]](https://arxiv.org/abs/2603.09541)
-
----
-
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">CVPR - 2026</div><img src='images/msgnav.png' alt="sym" width="100%"></div></div>
-<div class='paper-box-text' markdown="1">
-
-**具身导航与空间感知**
-
-<div class="paper-stats"><span>First Author</span><span>25 Citations</span><span data-github-stars="ylwhxht/MSGNav" data-star-label="{stars} GitHub Stars">80 GitHub Stars</span></div>
-
-MSGNav: Unleashing the Power of Multi-modal 3D Scene Graph for Zero-Shot Embodied Navigation.
-
-`Xun Huang`, Shijia Zhao, Yunxiang Wang, Xin Lu, Wanfa Zhang, Rongsheng Qu, Weixin Li, Yunhong Wang, Chenglu Wen.
-
-[[paper]](https://arxiv.org/abs/2511.10376) [[code]](https://github.com/ylwhxht/MSGNav)
-
+<dialog id="lightbox" aria-labelledby="caption"><button type="button" aria-label="关闭 / Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><img alt=""><p id="caption"></p></dialog>
 </div>
-</div>
-
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">CVPR - 2025</div><img src='images/v2xr_f.png' alt="sym" width="100%"></div></div>
-<div class='paper-box-text' markdown="1">
-
-**协同多模态三维感知**
-
-<div class="paper-stats"><span>First Author</span><span>93 Citations</span><span data-github-stars="ylwhxht/V2X-R" data-star-label="{stars} GitHub Stars">165 GitHub Stars</span></div>
-
-V2X-R: Cooperative LiDAR-4D Radar Fusion with Denoising Diffusion for 3D Object Detection.
-
-`Xun Huang`, Jinlong Wang, Qiming Xia, Siheng Chen, Bisheng Yang, Xin Li, Cheng Wang, Chenglu Wen.
-
-[[paper]](https://arxiv.org/abs/2411.08402) [[code]](https://github.com/ylwhxht/V2X-R) [[dataset]](http://39.98.109.195:1000/)
-
-</div>
-</div>
-
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">AAAI - 2025</div><img src='images/l4dr.png' alt="sym" width="100%"></div></div>
-<div class='paper-box-text' markdown="1">
-
-**鲁棒三维目标感知**
-
-<div class="paper-stats"><span>First Author</span><span>104 Citations</span><span data-github-stars="ylwhxht/L4DR" data-star-label="{stars} GitHub Stars">83 GitHub Stars</span></div>
-
-L4DR: LiDAR-4DRadar Fusion for Weather-Robust 3D Object Detection.
-
-`Xun Huang`, Ziyu Xu, Hai Wu, Jinlong Wang, Qiming Xia, Yan Xia, Jonathan Li, Kyle Gao, Chenglu Wen, Cheng Wang.
-
-[[paper]](https://arxiv.org/abs/2408.03677) [[code]](https://github.com/ylwhxht/L4DR)
-
-</div>
-</div>
-
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">AAAI - 2024</div><img src='images/srkd.png' alt="sym" width="100%"></div></div>
-<div class='paper-box-text' markdown="1">
-
-**跨天气鲁棒三维感知**
-
-<div class="paper-stats"><span>First Author</span><span>51 Citations</span><span data-github-stars="ylwhxht/SRKD-DRET" data-star-label="{stars} GitHub Stars">48 GitHub Stars</span></div>
-
-Sunshine to Rainstorm: Cross-Weather Knowledge Distillation for Robust 3D Object Detection.
-
-`Xun Huang`, Hai Wu, Xin Li, Xiaoliang Fan, Chenglu Wen, Cheng Wang.
-
-[[paper]](https://arxiv.org/abs/2402.18493) [[code]](https://github.com/ylwhxht/SRKD-DRET)
-
-</div>
-</div>
-
-- **TPAMI2026** : DOtA++: Unsupervisely and Collaboratively Detect Objects From Multi-Agent Observations With Multi-Modal Prior Constraints.
-
-$~~~~~~$ Qiming Xia, Longhui Zheng, Shijia Zhao, `Xun Huang`, Hai Wu, Chenglu Wen, Cheng Wang. [[paper]](https://doi.org/10.1109/TPAMI.2026.3664863)
-
-- **Information Fusion 2026** : FusionBev: LiDAR and 4D Radar Fusion for 3D Object Detection.
-
-$~~~~~~$ Yuanfan Qi, Chun Liu, Hai Wu, Ruijie Chen, Chenglu Wen, `Xun Huang`, Shoujun Jia, Keke Zhang. [[paper]](https://doi.org/10.1016/j.inffus.2026.104240)
-
-- **AAAI2026** : V2VLoc: Robust GNSS-Free Collaborative Perception via LiDAR Localization.
-
-$~~~~~~$ Wenkai Lin, Qiming Xia, Wen Li, `Xun Huang`, Chenglu Wen. [[paper]](https://arxiv.org/abs/2511.14247)
-
-- **TPAMI2025** : Unsupervised 3D Object Detection by Commonsense Clue.
-
-$~~~~~~$ Hai Wu, Shijia Zhao, `Xun Huang`, Qiming Xia, Chenglu Wen, Li Jiang, Xin Li, Cheng Wang. [[paper]](https://doi.org/10.1109/TPAMI.2025.3598341)
-
-- **CVPR2025** : Learning to Detect Objects from Multi-Agent LiDAR Scans without Manual Labels.
-
-$~~~~~~$ Qiming Xia, Wenkai Lin, Haoen Xiang, `Xun Huang`, Siheng Chen, Zhen Dong, Cheng Wang, Chenglu Wen. [[paper]](https://arxiv.org/abs/2503.08421) [[code]](https://github.com/xmuqimingxia/DOtA)
-
-- **CVPR2024** : Commonsense Prototype for Outdoor Unsupervised 3D Object Detection.
-
-$~~~~~~$ Hai Wu, Shijia Zhao, `Xun Huang`, Chenglu Wen, Xin Li, Cheng Wang. [[paper]](https://arxiv.org/abs/2404.16493) [[code]](https://github.com/hailanyi/CPD)
-
-- **CVPR2024** : HINTED: Hard Instance Enhanced Detector with Mixed-Density Feature Fusion for Sparsely-Supervised 3D Object Detection.
-
-$~~~~~~$ Qiming Xia, Wei Ye, Hai Wu, Shijia Zhao, Leyuan Xing, `Xun Huang`, Jinhao Deng, Xin Li, Chenglu Wen, Cheng Wang. [[paper]](https://doi.org/10.1109/CVPR52733.2024.01451)
-
-- **ECCV2024** : CMD: A Cross Mechanism Domain Adaptation Dataset for 3D Object Detection
-
-$~~~~~~$ Jinhao Deng, Wei Ye, Hai Wu, `Xun Huang`, Qiming Xia, Xin Li, Jin Fang, Wei Li, Chenglu Wen, Cheng Wang. [[paper]](https://doi.org/10.1007/978-3-031-72998-0_13) [[code]](https://github.com/im-djh/CMD)
-- **ECCV2026** : C2E: Boosting Ego-Only 3D Object Detection via Multi-Teacher Contrastive Knowledge Distillation.
-
-$~~~~~~$ Jinlong Wang, `Xun Huang`, Qiming Xia, Shijia Zhao, Chenglu Wen. [[paper]](https://arxiv.org/abs/2607.01827)
-
-<span class='anchor' id='-jsjx'></span>
-
-
-
-# 🏆 竞赛奖项/Competition Awards
-- *2019.10*, CCPC 中国大学生程序设计竞赛哈尔滨站铜奖
-- *2020.10*, 蓝桥杯大赛软件类C/C++程序设计福建省一等奖、全国一等奖
-- *2020.10*, CCPC 中国大学生程序设计竞赛威海站铜奖
-- *2021.05*, 中国高校计算机大赛——团体程序设计天梯赛团队全国金奖、福建省特等奖
-- *2021.05*, ACM-ICPC 国际大学生程序设计竞赛西安邀请赛铜奖、银川站铜奖
-
-
-<span class='anchor' id='-rych'></span>
-# 🏅 荣誉称号/Honorary Titles
-- 本科生国家奖学金  
-- 专业一等奖学金（8次）
-- 厦门市陈嘉庚奖学金
-- 麦克奥迪奖学金
-- 校级三好学生
-- 优秀共青团员
-- 优秀学生干部
-- 优秀毕业生
-
-
-<span class='anchor' id='-qtjl'></span>
-
-# 💻 其他经历/Others
-- PAT-Professional Ability Test-Top (顶级) `100 分` (该年可 1.5 倍换算浙江大学计算机学院复试上机成绩,满分 100 分）
-- 担任 `T-PAMI`，T-ITS，GRSL，PRCV 审稿人，并参与协助审稿 CVPR，ECCV，NIPS 论文
-- 于 CSDN 博客平台分享原创科技论文等文章 112 篇，内容获`12w+阅读量`，上千次点赞与收藏
-
-<span class='anchor' id='-yl'></span>
-
-# 🎮 娱乐活动/Gaming
-
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">College competition of Teamfight Tactics</div><img src='images/gaoxiao.jpg' alt="sym" width="100%"></div></div>
-<div class='paper-box-text' markdown="1">
-
-金铲铲之战`高校赛八强`
-
-</div>
-</div>
-
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">Master Challenger in League of Legends</div><img src='images/lol.jpg' alt="sym" width="100%"></div></div>
-<div class='paper-box-text' markdown="1">
-
-英雄联盟艾欧尼亚单双排`超凡大师`
-
-</div>
-</div>
-
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">The strongest King in Teamfight Tactics</div><img src='images/chanchan.jpg' alt="sym" width="100%"></div></div>
-<div class='paper-box-text' markdown="1">
-
-金铲铲之战`最强王者`（千分，全服前400）
-
-</div>
-</div>
-
-
