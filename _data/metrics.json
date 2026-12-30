@@ -111,13 +111,13 @@
         "stars": 79
       }
     },
-    "updated": "2026-12-29T12:40+08:00"
+    "updated": "2026-12-30T11:33+08:00"
   },
   "huggingface": {
     "author": "hx24",
-    "downloads": 35735,
+    "downloads": 35778,
     "models": 0,
-    "datasets": 35735,
-    "updated": "2026-12-29T12:40+08:00"
+    "datasets": 35778,
+    "updated": "2026-12-30T11:33+08:00"
   }
 }
