@@ -72,7 +72,7 @@
     "updated": "2026-12-28T03:39+08:00"
   },
   "github": {
-    "stars": 520,
+    "stars": 519,
     "projects": {
       "beyond-spatial-benchmarks": {
         "repo": "ylwhxht/Spatial-Nav",
@@ -80,7 +80,7 @@
       },
       "msgnav": {
         "repo": "ylwhxht/MSGNav",
-        "stars": 89
+        "stars": 88
       },
       "tpami-survey": {
         "repo": "ylwhxht/Awesome-3D_Object_Detection_in_Adverse_Weather",
@@ -111,13 +111,13 @@
         "stars": 79
       }
     },
-    "updated": "2026-12-30T11:33+08:00"
+    "updated": "2026-12-31T11:43+08:00"
   },
   "huggingface": {
     "author": "hx24",
-    "downloads": 35778,
+    "downloads": 35840,
     "models": 0,
-    "datasets": 35778,
-    "updated": "2026-12-30T11:33+08:00"
+    "datasets": 35840,
+    "updated": "2026-12-31T11:43+08:00"
   }
 }
