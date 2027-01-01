@@ -15,6 +15,7 @@ def _aliases(names):
 
 CONFERENCES = _aliases({
     "CVPR": ("Conference on Computer Vision and Pattern Recognition",
+             "Computer Vision and Pattern Recognition Conference",
              "Computer Vision and Pattern Recognition"),
     "ICCV": ("International Conference on Computer Vision",),
     "ECCV": ("European Conference on Computer Vision",),
@@ -99,23 +100,28 @@ def classify_venue(text, year):
 
     if re.fullmatch(r",?\s*(?:19|20)\d\d", text):
         return "", "unknown"
+    # A qualifier after a year or page range can change eligibility. Check it
+    # before removing bibliographic numbers and everything following them.
+    if re.search(
+        r"\b(?:submitted|submission|under review|in review|not accepted|rejected|"
+        r"withdrawn|short papers?|findings|demos?|demonstrations?)\b|在投|未录用|撤稿",
+        text, re.I,
+    ):
+        return text, "unknown"
     # Scholar appends year, volume, issue and pages to venue names.
     name = re.sub(r"(?:\s*,\s*|\s+)\d+(?:\s*\([^)]+\))?(?:\s*[-–]\s*\d+)?(?:\s*,.*)?$", "", text)
     name = re.sub(r"\s*[-–—(·,:]?\s*\b(?:oral|spotlight|poster)\)?$", "", name, flags=re.I)
     name = name.strip(" ,")
-    if not name or re.search(
-        r"\b(?:submitted|submission|under review|in review|not accepted|rejected)\b|在投|未录用",
-        name, re.I,
-    ):
+    if not name:
         return name, "unknown"
-    accepted = re.search(r"\b(?:accepted|to appear|forthcoming)\b|已录用", name, re.I)
+    accepted = re.search(r"\b(?:accepted|to appear|forthcoming)\b|已录用", text, re.I)
     if accepted:
         name = re.sub(r"(?i)\b(?:accepted(?: at| by| to| in)?|to appear(?: in)?|forthcoming)\b|已录用", "", name)
         name = name.strip(" ,()-–:·")
     status = "accepted" if accepted else "published"
 
     # Do not roll workshops into the main conference's paper count.
-    workshop = re.search(r"\bworkshops?\b", name, re.I)
+    workshop = re.search(r"\bworkshops?\b", text, re.I)
     base = name[:workshop.start()].strip(" -:(") if workshop else name
     base = re.sub(r"\s*['’]?(?:19|20)\d{2}$", "", base)
     bare = PREFIX.sub("", base)

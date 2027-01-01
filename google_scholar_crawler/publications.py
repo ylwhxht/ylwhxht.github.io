@@ -158,7 +158,10 @@ def sync_publications(papers, articles, previous, url):
             if preprint:
                 arxiv[preprint].add(key)
 
-    if prior and 2 * len(groups.keys() & prior.keys()) < len(prior):
+    # Allow isolated removals and merges, but never replace the last complete
+    # listing if the upstream response drops a batch of previously known rows.
+    missing = prior.keys() - groups.keys()
+    if prior and (len(missing) > max(1, len(prior) // 10) or len(missing) == len(prior)):
         raise ValueError("Scholar listing is incomplete or does not match the profile")
 
     matched = {}

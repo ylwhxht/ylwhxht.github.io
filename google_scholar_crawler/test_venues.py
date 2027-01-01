@@ -29,6 +29,7 @@ class VenueTests(unittest.TestCase):
             ("The Fifteenth International Conference on Learning Representations, 2027", "ICLR"),
             ("Proceedings of the AAAI Conference on Artificial Intelligence 41 (4), 1-8, 2027", "AAAI"),
             ("Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2027", "CVPR"),
+            ("Proceedings of the IEEE/CVF Computer Vision and Pattern Recognition Conference, 2027", "CVPR"),
             ("2027 IEEE International Conference on Robotics and Automation (ICRA), 123-128", "ICRA"),
             ("IEEE/RSJ International Conference on Intelligent Robots and Systems, 2027", "IROS"),
             ("Proceedings of the Conference on Robot Learning, 2027", "CoRL"),
@@ -44,9 +45,17 @@ class VenueTests(unittest.TestCase):
             ("ICCV Workshop on 3D Perception, 2027", "ICCV Workshops"),
             ("Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops, 1-10, 2027", "CVPR Workshops"),
             ("NeurIPS 2027 Workshops", "NeurIPS Workshops"),
+            ("CVPR 2027, Workshop on Navigation", "CVPR Workshops"),
         ]:
             with self.subTest(source=source):
                 self.assertEqual(classify_venue(source, 2027), (venue, "published"))
+
+    def test_track_or_status_after_year(self):
+        for text in ("CVPR 2027, under review", "TPAMI, 2027, rejected",
+                     "ACL 2027, Findings", "AAAI 2027 (demo)", "ICCV 2027, short paper"):
+            with self.subTest(text=text):
+                self.assertEqual(classify_venue(text, 2027), (text, "unknown"))
+        self.assertEqual(classify_venue("TPAMI, 2027, accepted", 2027), ("TPAMI", "accepted"))
 
     def test_unconfirmed_and_preprints(self):
         for source in ["arXiv preprint arXiv:2609.29934, 2026", "CoRR abs/2609.29934, 2026", "arXiv"]:

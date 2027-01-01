@@ -4,8 +4,14 @@ on:
   schedule:
     # China Standard Time. Recovery runs skip every source already synced today.
     - cron: '17 23 * * *'  # 07:17
-    - cron: '43 6,12 * * *'  # 14:43 and 20:43
+    - cron: '43 6 * * *'   # 14:43
+    - cron: '43 12 * * *'  # 20:43
   workflow_dispatch:
+    inputs:
+      force:
+        description: Refresh even sources already updated today
+        type: boolean
+        default: false
 
 concurrency:
   group: profile-metrics
@@ -30,22 +36,43 @@ jobs:
       - name: Sync publications and public metrics
         id: collect
         continue-on-error: true
+        env:
+          FORCE_REFRESH: ${{ inputs.force }}
         run: |
           args=()
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then args+=(--only-stale); fi
+          if [[ "$FORCE_REFRESH" != true ]]; then args+=(--only-stale); fi
           "$RUNNER_TEMP/metrics/bin/python" google_scholar_crawler/main.py "${args[@]}"
       - name: Publish refreshed data and rebuild GitHub Pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- _data/metrics.json _data/papers.json; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- _data/metrics.json _data/papers.json
-          git commit -m "Sync publications and public profile metrics"
-          git push origin HEAD:master
+          if git diff --quiet -- _data/metrics.json _data/papers.json; then
+            # A previous push could have succeeded while the Pages request failed.
+            # Avoid redundant builds and never request one for an outdated checkout.
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest")
+            if jq -e --arg sha "$GITHUB_SHA" '.commit == $sha and .status != "errored"' <<< "$latest" >/dev/null; then exit 0; fi
+            if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" != "$GITHUB_SHA" ]]; then exit 0; fi
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- _data/metrics.json _data/papers.json
+            git commit -m "Sync publications and public profile metrics"
+            git push origin HEAD:master
+          fi
           # A GITHUB_TOKEN push alone doesn't initiate a branch-based Pages build.
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
+          for attempt in 1 2 3; do
+            if gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'; then exit 0; fi
+            sleep 10
+          done
+          exit 1
       - name: Flag unavailable sources after publishing the successful ones
         if: steps.collect.outcome == 'failure'
-        run: exit 1
+        env:
+          MISSED: ${{ steps.collect.outputs.missed }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [[ "$MISSED" == scholar && ("$SCHEDULE" == '17 23 * * *' || "$SCHEDULE" == '43 6 * * *') ]]; then
+            echo "::warning::Scholar still pending. Another check is scheduled today."
+          else
+            exit 1
+          fi

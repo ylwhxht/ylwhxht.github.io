@@ -1,7 +1,7 @@
 ---
 permalink: /
 layout: profile
-updated: "2026-12-28"
+updated: "2027-01-02"
 excerpt: "黄勋，厦门大学博士研究生，研究空间推理与感知、具身导航和三维视觉。Xun Huang studies spatial reasoning and perception, embodied navigation and 3D vision at Xiamen University."
 redirect_from:
   - /about/
@@ -15,7 +15,6 @@ redirect_from:
 {% assign published_papers = papers | where: "status", "published" %}
 {% assign accepted_papers = papers | where: "status", "accepted" %}
 {% assign formal_papers = published_papers | concat: accepted_papers %}
-{% assign formal = formal_papers.size %}
 {% assign preprints = papers | where: "status", "preprint" | size %}
 {% assign unknown = papers | where: "status", "unknown" | size %}
 {% assign total_first = papers | where: "first", true | size %}
@@ -23,6 +22,30 @@ redirect_from:
 {% assign submitted = papers | where: "first", true | where: "submitted", true | size %}
 {% assign embodied = papers | where: "area", "embodied" | size %}
 {% assign tpami = formal_papers | where: "venue", "TPAMI" | size %}
+{% comment %}CCF 7th edition, A-ranked venues recognized by venues.py. Only formal main-track papers qualify.{% endcomment %}
+{% assign ccf_names = "TPAMI|IJCV|JMLR|TIP|AAAI|NeurIPS|ACL|CVPR|ICCV|ICML|IJCAI|ACM MM|SIGGRAPH" | split: "|" %}
+{% assign ccf_total = 0 %}
+{% assign ccf_first = 0 %}
+{% assign ccf_keys = "" %}
+{% for item in formal_papers %}
+  {% if ccf_names contains item.venue %}
+    {% assign ccf_total = ccf_total | plus: 1 %}
+    {% if item.first %}{% assign ccf_first = ccf_first | plus: 1 %}{% endif %}
+    {% assign ccf_keys = ccf_keys | append: item.id | append: "," %}
+  {% endif %}
+{% endfor %}
+{% assign ccf_ids = ccf_keys | split: "," %}
+{% assign first_cites = 0 %}
+{% assign first_indexed = 0 %}
+{% for item in papers %}
+  {% if item.first %}
+    {% assign indexed = scholar.papers[item.id] %}
+    {% if indexed %}
+      {% assign first_cites = first_cites | plus: indexed.citations %}
+      {% assign first_indexed = first_indexed | plus: 1 %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
 <div id="home">
 <section id="about-me" class="intro" aria-labelledby="person">
   <div class="wrap hero">
@@ -57,13 +80,31 @@ redirect_from:
 </section>
 <div class="wrap">
   <div class="stats">
-    <div><strong data-num>{{ papers.size }}</strong><span><span class="zh">论文总数</span><span class="en" lang="en">All papers</span></span></div>
-    <div><strong data-num>{{ formal }}</strong><span><span class="zh">已发表或录用</span><span class="en" lang="en">Published or accepted</span></span></div>
-    <div><strong data-num>{{ tpami }}</strong><span><span class="zh">TPAMI 论文</span><span class="en" lang="en">TPAMI papers</span></span></div>
-    <div><strong data-num>{{ total_first }}</strong><span><span class="zh">一作论文</span><span class="en" lang="en">First-author papers</span></span></div>
-    <div><strong data-num>{{ scholar.citations }}</strong><span><span class="zh">学术引用</span><span class="en" lang="en">Citations</span></span></div>
-    <div><strong data-num>{{ github.stars }}</strong><span><span class="zh">GitHub Stars</span><span class="en" lang="en">GitHub stars</span></span></div>
-    <div class="downloads"><a href="https://huggingface.co/{{ hf.author }}"><strong data-num data-downloads>{{ hf.downloads }}</strong><span class="zh">Hugging Face 下载</span><span class="en" lang="en">Hugging Face downloads</span></a></div>
+    <a class="stat publications" data-stat="papers" href="#-lwzl">
+      <span class="stat-label"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span class="zh">论文总数</span><span class="en" lang="en">All papers</span></span>
+      <strong data-num>{{ papers.size }}</strong>
+      <span class="stat-detail"><span class="zh">一作</span><span class="en" lang="en">First author</span> <span class="stat-ratio"><b>{{ total_first }}</b> / <span>{{ papers.size }}</span></span></span>
+    </a>
+    <a class="stat stat-ccfa" data-stat="ccfa" href="#-lwzl" data-view="ccfa">
+      <span class="stat-label"><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg><span class="zh">CCF-A 类论文</span><span class="en" lang="en">CCF-A papers</span></span>
+      <strong data-num>{{ ccf_total }}</strong>
+      <span class="stat-detail"><span class="zh">一作</span><span class="en" lang="en">First author</span> <span class="stat-ratio"><b>{{ ccf_first }}</b> / <span>{{ ccf_total }}</span></span></span>
+    </a>
+    <a class="stat stat-citations" data-stat="citations" href="{{ site.author.googlescholar | escape }}">
+      <span class="stat-label"><svg class="ico" aria-hidden="true"><use href="#i-scholar"/></svg><span class="zh">学术引用</span><span class="en" lang="en">Citations</span></span>
+      <strong data-num>{{ scholar.citations }}</strong>
+      <span class="stat-detail"><span class="zh">一作</span><span class="en" lang="en">First author</span> <span class="stat-ratio"><b>{{ first_cites }}</b> / <span>{{ scholar.citations }}</span></span></span>
+    </a>
+    <a class="stat stat-github" data-stat="github" href="https://github.com/{{ site.author.github }}?tab=repositories">
+      <span class="stat-label"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg>GitHub Stars</span>
+      <strong data-num>{{ github.stars }}</strong>
+      <span class="stat-detail"><span class="zh">个人公开仓库</span><span class="en" lang="en">Public repositories</span> <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></span>
+    </a>
+    <a class="stat downloads" data-stat="downloads" href="https://huggingface.co/{{ hf.author }}">
+      <span class="stat-label"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span class="zh">Hugging Face 下载</span><span class="en" lang="en">Hugging Face downloads</span></span>
+      <strong data-num data-downloads>{{ hf.downloads }}</strong>
+      <span class="stat-detail"><span class="zh">模型与数据集累计</span><span class="en" lang="en">Models & datasets</span> <svg class="ico" aria-hidden="true"><use href="#i-ext"/></svg></span>
+    </a>
   </div>
   <section class="highlights" id="highlights">
     <div class="title-line"><h2><span class="zh">一作代表作</span><span class="en" lang="en">First-author highlights</span><small aria-hidden="true">First-author highlights</small></h2><a class="textlink" href="#-lwzl"><span class="zh">全部论文</span><span class="en" lang="en">All papers</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
@@ -96,6 +137,8 @@ redirect_from:
     <div class="summary">
       <p class="zh">共 {{ papers.size }} 篇论文，已发表 {{ published_papers.size }} 篇、已录用 {{ accepted_papers.size }} 篇、预印本 {{ preprints }} 篇{% if unknown > 0 %}、发表信息待确认 {{ unknown }} 篇{% endif %}。其中一作论文 {{ total_first }} 篇，{{ first_count }} 篇已发表或录用{% if submitted > 0 %}，{{ submitted }} 篇在投{% endif %}。</p>
       <p class="en" lang="en">Of my {{ papers.size }} papers, {{ published_papers.size }} are published, {{ accepted_papers.size }} {% if accepted_papers.size == 1 %}has{% else %}have{% endif %} been accepted{% if unknown > 0 %}, {{ unknown }} {% if unknown == 1 %}awaits{% else %}await{% endif %} publication details{% endif %} and {{ preprints }} {% if preprints == 1 %}is a preprint{% else %}are preprints{% endif %}. I am first author on {{ total_first }} papers, including {{ first_count }} published or accepted{% if submitted > 0 %} and {{ submitted }} submitted{% endif %}.</p>
+      <p class="metric-notes zh"><a href="https://www.ccf.org.cn/Academic_Evaluation/By_category/">CCF 第七版目录</a>中的 A 类期刊及会议主会论文共 {{ ccf_total }} 篇（含已录用），其中 {{ ccf_first }} 篇为一作。Google Scholar 已收录 {{ first_indexed }} 篇一作论文，共获 {{ first_cites }} 次引用。</p>
+      <p class="metric-notes en" lang="en">I have {{ ccf_total }} published or accepted papers in <a href="https://www.ccf.org.cn/Academic_Evaluation/By_category/">CCF-A journals and main conferences</a> (7th edition), including {{ ccf_first }} as first author. My {{ first_indexed }} first-author papers indexed by Google Scholar have {{ first_cites }} citations.</p>
       <div class="venues">
         {% assign venues = formal_papers | map: "venue" | uniq | sort %}
         {% for venue in venues %}<span>{{ venue | escape }} <b>{{ formal_papers | where: "venue", venue | size }}</b></span>{% endfor %}
@@ -110,6 +153,7 @@ redirect_from:
       <div class="filters">
         <button type="button" data-filter="all" aria-pressed="true"><span class="zh">全部</span><span class="en" lang="en">All</span> <b>{{ papers.size }}</b></button>
         <button type="button" data-filter="first" aria-pressed="false"><span class="zh">一作</span><span class="en" lang="en">First author</span> <b>{{ total_first }}</b></button>
+        <button type="button" data-filter="ccfa" aria-pressed="false">CCF-A <b>{{ ccf_total }}</b></button>
         <button type="button" data-filter="embodied" aria-pressed="false"><span class="zh">具身智能</span><span class="en" lang="en">Embodied AI</span> <b>{{ embodied }}</b></button>
         <button type="button" data-filter="tpami" aria-pressed="false"><span class="zh">TPAMI</span><span class="en" lang="en">TPAMI</span> <b>{{ tpami }}</b></button>
         <button type="button" data-filter="preprint" aria-pressed="false"><span class="zh">预印本</span><span class="en" lang="en">Preprints</span> <b>{{ preprints }}</b></button>
@@ -120,7 +164,7 @@ redirect_from:
     <div class="papers">
     {% for p in papers %}
       {% assign record = scholar.papers[p.id] %}{% assign project = github.projects[p.id] %}
-      <article id="{{ p.id }}" class="paper{% if p.image or p.id == 'tpami-survey' %} featured{% endif %}" data-short="{{ p.short | escape }}" data-status="{{ p.status }}" data-area="{{ p.area | escape }}"{% if p.previousTitle %} data-alias="{{ p.previousTitle | escape }}"{% endif %} data-venue="{{ p.venue | escape }}" data-first="{{ p.first }}" data-year="{{ p.year | escape }}">
+      <article id="{{ p.id }}" class="paper{% if p.image or p.id == 'tpami-survey' %} featured{% endif %}" data-short="{{ p.short | escape }}" data-status="{{ p.status }}" data-area="{{ p.area | escape }}"{% if p.previousTitle %} data-alias="{{ p.previousTitle | escape }}"{% endif %} data-venue="{{ p.venue | escape }}" data-first="{{ p.first }}" data-ccfa="{% if ccf_ids contains p.id %}true{% else %}false{% endif %}" data-year="{{ p.year | escape }}">
         {% if p.id == 'tpami-survey' %}
         <figure class="photo">
           <img src="/images/boreas-rain.jpg" width="640" height="360" loading="lazy" alt="Rainy street scene from the Boreas dataset">

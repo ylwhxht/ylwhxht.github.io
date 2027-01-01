@@ -31,7 +31,7 @@ def download(url):
         ["curl", "--silent", "--show-error", "--fail", "--location",
          "--proto", "=https", "--max-redirs", "3", "--connect-timeout", "10",
          "--max-time", "35", "--max-filesize", "8000000", url],
-        capture_output=True, timeout=55,
+        capture_output=True, timeout=55, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if result.returncode:
         # Include the HTTP status when present without logging a response body.
@@ -79,6 +79,8 @@ def parse_scholar(raw, user):
         owner, _, ref = args.get("citation_for_view", [""])[0].partition(":")
         if owner != user or not re.fullmatch(r"[\w-]+", ref):
             raise ValueError("Unexpected Scholar publication identifier")
+        if ref in articles:
+            raise ValueError("Duplicate Scholar publication on a page")
         details = row.select(".gsc_a_t .gs_gray")
         year_cell = row.select_one(".gsc_a_y")
         year = year_cell.get_text(strip=True) if year_cell else ""
@@ -134,9 +136,14 @@ def read_listing(papers, url, previous, fetch, user, source):
             raise ValueError("Incomplete Scholar pagination")
 
     updated, matched = sync_publications(papers, articles, previous, url)
-    if not matched or summary["citations"] < max(row["citations"] for row in matched.values()):
+    first = first_citations(updated, matched)
+    if not matched or summary["citations"] < max(first, max(row["citations"] for row in matched.values())):
         raise ValueError("Scholar totals are inconsistent with the listing")
     return {**summary, "papers": matched}, updated
+
+
+def first_citations(papers, matched):
+    return sum(matched[p["id"]]["citations"] for p in papers if p.get("first") and p["id"] in matched)
 
 
 def public_repo(entry):
@@ -228,8 +235,7 @@ def main():
     if papers != original:
         PAPERS.write_text(json.dumps(papers, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     s, g, hf = result["scholar"], result["github"], result["huggingface"]
-    first_cites = sum(s["papers"][p["id"]]["citations"] for p in papers
-                      if p.get("first") and p["id"] in s["papers"])
+    first_cites = first_citations(papers, s["papers"])
     report = (f"Scholar ({s['updated']}): {s['citations']} citations ({first_cites} first-author), h-index {s['h_index']}, "
               f"i10-index {s['i10_index']}, {len(s['papers'])} matched papers.  \n"
               f"Homepage: {len(papers)} papers, {len(papers) - len(original)} added, "
@@ -244,6 +250,9 @@ def main():
             if failures:
                 print("\nKept previous data for " + ", ".join(failures), file=summary)
     if failures:
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                print("missed=" + ",".join(failures), file=output)
         sys.exit(1)
 
 

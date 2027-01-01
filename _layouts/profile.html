@@ -25,11 +25,11 @@
       if(localStorage.getItem('xh-theme') === 'light') document.documentElement.dataset.theme = 'light';
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="/assets/css/profile.css?v=1228f">
+  <link rel="stylesheet" href="/assets/css/profile.css?v=0102a">
   <script defer src="/assets/js/spatial.js?v=1228f"></script>
   <script defer src="/assets/js/perception.js?v=1228f"></script>
   <script defer src="/assets/js/scene.js?v=1228f"></script>
-  <script defer src="/assets/js/profile.js?v=1228f"></script>
+  <script defer src="/assets/js/profile.js?v=0102a"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -41,6 +41,7 @@
     <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></symbol>
     <symbol id="i-scholar" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z M6 11v6q6 5 12 0v-6m4-2v7"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.55 7 .95-5.1 5 .95 7-5.85-3.2L6 21.5l1-7-5-5 7-1z"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.25 13.2A9.36 9.36 0 0 1 10.8 2.75 9.4 9.4 0 1 0 21.25 13.2Z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M20 4l-1.5 1.5M5.5 18.5 4 20"/></symbol>
@@ -82,9 +83,11 @@
     <div class="progress"></div>
   </header>
   <main id="main">{{ content }}</main>
+  {% assign updates = page.updated | append: "|" | append: site.data.metrics.scholar.updated | append: "|" | append: site.data.metrics.github.updated | append: "|" | append: site.data.metrics.huggingface.updated | split: "|" | sort %}
+  {% assign last_update = updates | last | slice: 0, 10 %}
   <footer class="wrap foot">
-    <span>© {{ page.updated | date: "%Y" }} Xun Huang</span>
-    <span><span class="zh">更新于</span><span class="en" lang="en">Updated</span> {{ page.updated }}</span>
+    <span>© {{ last_update | slice: 0, 4 }} Xun Huang</span>
+    <span><span class="zh">更新于</span><span class="en" lang="en">Updated</span> {{ last_update }}</span>
     <a href="#about-me"><span class="zh">返回顶部</span><span class="en" lang="en">Back to top</span> <svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></a>
   </footer>
 </body>

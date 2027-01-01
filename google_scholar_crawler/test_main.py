@@ -172,3 +172,16 @@ class DailyTests(unittest.TestCase):
     def test_mismatched_total_does_not_publish(self):
         with self.assertRaises(ValueError), redirect_stderr(StringIO()):
             scholar_metrics([], PROFILE, {}, lambda url: profile().replace(b"531", b"90"))
+
+    def test_partial_or_duplicated_listing_does_not_publish(self):
+        with self.assertRaises(ValueError):
+            parse_scholar(profile().replace(b"0EnyYjriUFMC", REF.encode()), USER)
+        papers = [{"id": str(i), "title": "Study " + str(i)} for i in range(5)]
+        refs = [REF, "0EnyYjriUFMC", "UeHWp8X0CEIC", "lost1", "lost2"]
+        previous = {"papers": {str(i): {"ref": ref} for i, ref in enumerate(refs)}}
+        with self.assertRaises(ValueError), redirect_stderr(StringIO()):
+            scholar_metrics(papers, PROFILE, previous, lambda url: profile())
+
+    def test_first_author_citations_cannot_exceed_total(self):
+        with self.assertRaises(ValueError), redirect_stderr(StringIO()):
+            scholar_metrics([], PROFILE, {}, lambda url: profile().replace(b"531", b"130"))
