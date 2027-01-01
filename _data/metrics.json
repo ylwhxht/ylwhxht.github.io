@@ -1,16 +1,16 @@
 {
   "scholar": {
-    "citations": 531,
+    "citations": 539,
     "h_index": 9,
     "i10_index": 9,
     "papers": {
       "l4dr": {
         "ref": "Se3iqnhoufwC",
-        "citations": 127
+        "citations": 128
       },
       "v2x-r": {
         "ref": "0EnyYjriUFMC",
-        "citations": 104
+        "citations": 106
       },
       "commonsense-prototype": {
         "ref": "W7OEmFMy1HYC",
@@ -22,11 +22,11 @@
       },
       "sunshine-to-rainstorm": {
         "ref": "YsMSGLbcyi4C",
-        "citations": 56
+        "citations": 57
       },
       "msgnav": {
         "ref": "8k81kl-MbHgC",
-        "citations": 46
+        "citations": 47
       },
       "dota": {
         "ref": "roLk4NBRz8UC",
@@ -34,11 +34,11 @@
       },
       "cmd": {
         "ref": "_FxGoFyzp5QC",
-        "citations": 20
+        "citations": 21
       },
       "fusionbev": {
         "ref": "3fE2CSJIrl8C",
-        "citations": 10
+        "citations": 11
       },
       "aw-moe": {
         "ref": "YOwf2qJgpHMC",
@@ -48,12 +48,12 @@
         "ref": "hqOjcs7Dif8C",
         "citations": 5
       },
-      "dota-plus-plus": {
-        "ref": "kNdYIx-mwKoC",
-        "citations": 3
-      },
       "v2vloc": {
         "ref": "MXK_kJrjxJIC",
+        "citations": 4
+      },
+      "dota-plus-plus": {
+        "ref": "kNdYIx-mwKoC",
         "citations": 3
       },
       "beyond-spatial-benchmarks": {
@@ -69,7 +69,7 @@
         "citations": 1
       }
     },
-    "updated": "2026-12-28T03:39+08:00"
+    "updated": "2027-01-02T03:07+08:00"
   },
   "github": {
     "stars": 520,
