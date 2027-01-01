@@ -2,7 +2,9 @@ name: Sync publications, citations, stars and Hugging Face downloads
 
 on:
   schedule:
-    - cron: '17 23 * * *'  # 07:17 China Standard Time
+    # China Standard Time. Recovery runs skip every source already synced today.
+    - cron: '17 23 * * *'  # 07:17
+    - cron: '43 6,12 * * *'  # 14:43 and 20:43
   workflow_dispatch:
 
 concurrency:
@@ -28,7 +30,10 @@ jobs:
       - name: Sync publications and public metrics
         id: collect
         continue-on-error: true
-        run: '"$RUNNER_TEMP/metrics/bin/python" google_scholar_crawler/main.py'
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then args+=(--only-stale); fi
+          "$RUNNER_TEMP/metrics/bin/python" google_scholar_crawler/main.py "${args[@]}"
       - name: Publish refreshed data and rebuild GitHub Pages
         env:
           GH_TOKEN: ${{ github.token }}

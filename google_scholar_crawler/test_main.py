@@ -133,3 +133,42 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(result["scholar"], old)
         self.assertEqual(result["github"], {"stars": 19, "updated": "2026-12-27"})
         self.assertEqual(failures, ["scholar"])
+
+
+class DailyTests(unittest.TestCase):
+    def test_retry_only_missing_source(self):
+        previous = {"github": {"updated": "2027-01-02T07:18+08:00", "stars": 100},
+                    "scholar": {"updated": "2027-01-01T16:00+08:00", "citations": 404}}
+        loaders = {"github": lambda: self.fail("should skip GitHub"), "scholar": lambda: SUMMARY}
+        updated, failed = refresh(previous, loaders, "2027-01-02T14:43+08:00", only_stale=True)
+        self.assertEqual(failed, [])
+        self.assertEqual(updated["github"], previous["github"])
+        self.assertEqual(updated["scholar"]["citations"], 531)
+
+    def test_canonical_fallback_preserves_author_and_links(self):
+        target = PROFILE.replace("google.com", "google.es")
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            if url == target:
+                raise OSError("HTTP 503")
+            self.assertEqual(parse_qs(urlsplit(url).query)["user"], [USER])
+            return profile()
+        with redirect_stderr(StringIO()):
+            snapshot, papers = scholar_metrics([], target, {}, fetch)
+        self.assertEqual([urlsplit(u).hostname for u in calls], ["scholar.google.es", "scholar.google.com"])
+        self.assertEqual(snapshot["citations"], 531)
+        self.assertTrue(all(p["links"][-1]["url"].startswith(target) for p in papers))
+
+    def test_two_invalid_profiles_preserve_previous_snapshot(self):
+        previous = {"scholar": {**SUMMARY, "updated": "2027-01-01"}}
+        def collect():
+            return scholar_metrics([], PROFILE, {}, lambda url: b'<form id="captcha-form">')[0]
+        with redirect_stderr(StringIO()):
+            snapshot, failures = refresh(previous, {"scholar": collect}, "2027-01-02")
+        self.assertEqual(snapshot, previous)
+        self.assertEqual(failures, ["scholar"])
+
+    def test_mismatched_total_does_not_publish(self):
+        with self.assertRaises(ValueError), redirect_stderr(StringIO()):
+            scholar_metrics([], PROFILE, {}, lambda url: profile().replace(b"531", b"90"))

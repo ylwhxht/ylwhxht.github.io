@@ -1,5 +1,6 @@
 """Refresh the public profile's Jekyll data. No browser requests from visitors."""
 
+import argparse
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -30,8 +31,13 @@ def download(url):
         ["curl", "--silent", "--show-error", "--fail", "--location",
          "--proto", "=https", "--max-redirs", "3", "--connect-timeout", "10",
          "--max-time", "35", "--max-filesize", "8000000", url],
-        capture_output=True, check=True, timeout=55,
+        capture_output=True, timeout=55,
     )
+    if result.returncode:
+        # Include the HTTP status when present without logging a response body.
+        status = re.search(rb"error: (\d{3})", result.stderr)
+        detail = "HTTP " + status[1].decode() if status else f"curl exit {result.returncode}"
+        raise OSError(f"{urlsplit(url).hostname}: {detail}")
     return result.stdout
 
 
@@ -97,18 +103,39 @@ def scholar_metrics(papers, url, previous, fetch):
     user = parse_qs(profile.query)["user"][0]
     if profile.scheme != "https" or profile.hostname not in {"scholar.google.es", "scholar.google.com"}:
         raise ValueError("Unexpected Scholar profile URL")
-    summary, articles, more = parse_scholar(fetch(url), user)
+    # Retain the configured public URL on the site, including for new cards.
+    # Retry the same author on Scholar's canonical endpoint if the regional
+    # endpoint is unavailable. Never combine pages from different responses.
+    canonical = f"https://scholar.google.com/citations?user={user}&hl=en"
+    for source in dict.fromkeys([url, canonical]):
+        try:
+            return read_listing(papers, url, previous, fetch, user, source)
+        except (OSError, subprocess.SubprocessError, ValueError) as exc:
+            if source == canonical:
+                raise
+            print(f"Regional Scholar profile unavailable ({exc}). Checking canonical profile.", file=sys.stderr)
+    raise ValueError("No Scholar profile")
+
+
+def read_listing(papers, url, previous, fetch, user, source):
+    summary, articles, more = parse_scholar(fetch(source), user)
     start = len(articles)
     while more:
         before = len(articles)
         time.sleep(1)
-        _, page, more = parse_scholar(fetch(f"{url}&cstart={start}&pagesize=100"), user)
+        if start >= 5000:
+            raise ValueError("Unexpected Scholar page count")
+        page_summary, page, more = parse_scholar(fetch(f"{source}&cstart={start}&pagesize=100"), user)
+        if page_summary != summary:
+            raise ValueError("Inconsistent Scholar totals across pages")
         articles.update(page)
         start += len(page)
         if len(articles) == before:
             raise ValueError("Incomplete Scholar pagination")
 
     updated, matched = sync_publications(papers, articles, previous, url)
+    if not matched or summary["citations"] < max(row["citations"] for row in matched.values()):
+        raise ValueError("Scholar totals are inconsistent with the listing")
     return {**summary, "papers": matched}, updated
 
 
@@ -157,10 +184,13 @@ def github_metrics(papers, username, fetch):
     return {"stars": sum(owned.values()), "projects": projects}
 
 
-def refresh(previous, sources, timestamp):
+def refresh(previous, sources, timestamp, only_stale=False):
     result = previous.copy()
     failures = []
     for key, load in sources.items():
+        if only_stale and previous.get(key, {}).get("updated", "")[:10] == timestamp[:10]:
+            print(f"{key} already updated today (UTC+8).")
+            continue
         try:
             result[key] = {**load(), "updated": timestamp}
         except Exception as error:
@@ -171,6 +201,9 @@ def refresh(previous, sources, timestamp):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only-stale", action="store_true", help="Retry only sources missing today's update (UTC+8)")
+    args = parser.parse_args()
     author = yaml.safe_load((ROOT / "_config.yml").read_text(encoding="utf-8"))["author"]
     original = json.loads(PAPERS.read_text(encoding="utf-8"))
     papers = original
@@ -187,7 +220,7 @@ def main():
         "github": lambda: github_metrics(papers, author["github"], download),
         "huggingface": lambda: huggingface_metrics(author["huggingface"]),
     }
-    result, failures = refresh(previous, sources, timestamp)
+    result, failures = refresh(previous, sources, timestamp, only_stale=args.only_stale)
     if not sources.keys() <= result.keys():
         raise SystemExit("Cannot initialize profile metrics without a complete snapshot.")
     content = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
@@ -195,7 +228,9 @@ def main():
     if papers != original:
         PAPERS.write_text(json.dumps(papers, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     s, g, hf = result["scholar"], result["github"], result["huggingface"]
-    report = (f"Scholar ({s['updated']}): {s['citations']} citations, h-index {s['h_index']}, "
+    first_cites = sum(s["papers"][p["id"]]["citations"] for p in papers
+                      if p.get("first") and p["id"] in s["papers"])
+    report = (f"Scholar ({s['updated']}): {s['citations']} citations ({first_cites} first-author), h-index {s['h_index']}, "
               f"i10-index {s['i10_index']}, {len(s['papers'])} matched papers.  \n"
               f"Homepage: {len(papers)} papers, {len(papers) - len(original)} added, "
               f"{sum(bool(p.get('first')) for p in papers)} first-authored.  \n"
